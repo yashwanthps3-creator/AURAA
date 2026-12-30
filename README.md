@@ -7,7 +7,7 @@ Your life. In rhythm. A private daily-routine app for iPhone: morning check-in, 
 - If you clear Safari data or lose the phone, only your own backup restores it. Use More → Backup weekly.
 
 ## Install on iPhone
-1. Open the GitHub Pages link in **Safari**.
+1. Open the AURA link (Cloudflare or GitHub Pages) in **Safari**.
 2. Tap Share → **Add to Home Screen** → Add.
 3. Always open AURA from that icon. It keeps its own storage, separate from Safari tabs.
 

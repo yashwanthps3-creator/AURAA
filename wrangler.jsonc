@@ -1,0 +1,9 @@
+// Cloudflare hosting for AURA: serves the static app files only. No server code, no data storage.
+{
+  "name": "auraa",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "single-page-application"
+  }
+}

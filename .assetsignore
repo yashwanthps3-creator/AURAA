@@ -1,0 +1,14 @@
+# Only the app files are served. Everything else stays in the repo.
+.git
+.github
+tests
+scripts
+tasks
+node_modules
+gpush
+package.json
+wrangler.jsonc
+*.md
+.gitignore
+.nojekyll
+.assetsignore
