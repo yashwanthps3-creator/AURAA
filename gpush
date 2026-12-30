@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# gpush — commit and push, built for a repo that several AIs share.
+#   gpush                    commit everything with a timestamp message
+#   gpush "fixed the thing"  commit everything with your message
+set -euo pipefail
+
+RED=$'\033[31m'; GRN=$'\033[32m'; YEL=$'\033[33m'; OFF=$'\033[0m'
+die() { printf "%sgpush: %s%s\n" "$RED" "$1" "$OFF" >&2; exit 1; }
+say() { printf "%s%s%s\n" "$2" "$1" "$OFF"; }
+
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 \
+  || die "not a git repository. cd into the project first."
+cd "$(git rev-parse --show-toplevel)"
+BRANCH=$(git rev-parse --abbrev-ref HEAD)
+
+if [ -z "$(git status --porcelain)" ]; then
+  say "nothing changed. Pulling anyway to pick up the others' work." "$YEL"
+  git pull --rebase --autostash
+  say "up to date on $BRANCH." "$GRN"; exit 0
+fi
+
+# --- refuse to leak secrets: checks what would ACTUALLY be committed --------
+git add -A
+BLOCKED=$(git diff --cached --name-only | grep -E \
+  '(^|/)\.env$|(^|/)\.env\.[^e]|\.db$|\.db-(wal|shm)$|credentials|\.pem$|\.key$|id_(rsa|ed25519)$' \
+  || true)
+if [ -n "$BLOCKED" ]; then
+  git reset >/dev/null
+  printf "%s\ngpush: REFUSED — these would have been committed:%s\n" "$RED" "$OFF" >&2
+  printf "  %s\n" $BLOCKED >&2
+  echo >&2 "These hold secrets or live data. Nothing was pushed."
+  exit 1
+fi
+
+# --- prove code still works before it reaches anyone else -------------------
+CODE_CHANGED=$(git diff --cached --name-only | grep -E '\.(html|js|webmanifest|py|sh|json)$' || true)
+if [ -n "$CODE_CHANGED" ] && [ "${GPUSH_SKIP_TESTS:-}" != "1" ]; then
+  say "code changed — running verify before pushing..." "$YEL"
+  if ! npm run --silent verify; then
+    git reset >/dev/null
+    printf "%s\ngpush: REFUSED — the test suite does not pass.%s\n" "$RED" "$OFF" >&2
+    echo >&2 "Nothing was pushed. Broken code on main blocks everyone else,"
+    echo >&2 "and whoever finds it will not be whoever wrote it."
+    echo >&2 "Override only if certain:  GPUSH_SKIP_TESTS=1 gpush \"...\""
+    exit 1
+  fi
+  say "tests pass." "$GRN"
+  git add -A
+fi
+
+# --- rebase on whatever the others pushed -----------------------------------
+say "pulling first (the others may have pushed)..." "$YEL"
+git stash push --include-untracked --quiet --message "gpush-autostash" 2>/dev/null || true
+if ! git pull --rebase --quiet; then
+  git stash pop --quiet 2>/dev/null || true
+  die "rebase hit a conflict. Fix the files git lists, then run gpush again."
+fi
+git stash pop --quiet 2>/dev/null || true
+
+MSG="${*:-}"; [ -z "$MSG" ] && MSG="wip: $(date '+%d %b %Y, %H:%M')"
+git add -A
+git commit -qm "$MSG"
+git push -q origin "$BRANCH"
+say "pushed to $BRANCH — \"$MSG\"" "$GRN"
+git --no-pager log --oneline -1

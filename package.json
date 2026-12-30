@@ -1,0 +1,6 @@
+{
+  "name": "aura",
+  "private": true,
+  "description": "AURA: private daily routine app for iPhone. Static site, data stays on the phone.",
+  "scripts": { "verify": "bash scripts/verify.sh" }
+}

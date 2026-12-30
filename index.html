@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AURA">
+<meta name="theme-color" content="#0a0a0b">
+<title>AURA</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+/*
+VOICE: calm, premium, private; few words, large numbers, one gold action.
+IDEA: a black-card banking app turned into a daily routine ledger.
+PICTURE: the weight trend line on a graphite card, gold line on black.
+COLOUR and TYPE: black #0a0a0b, graphite surfaces, champagne #cdb07a accent; iPhone system font (no font download).
+LAYOUT: one column for one hand; bottom tab bar; sheets rise from the bottom.
+*/
+:root{color-scheme:dark;--bg:#0a0a0b;--s1:#131315;--s2:#1b1b1f;--s3:#242429;--line:#2a2a2f;--ink:#efece6;--mut:#8d8a83;--dim:#5f5d58;--gold:#cdb07a;--goldink:#1a1408;--goldsoft:rgba(205,176,122,.12);--red:#e3836f;--green:#9cc59a;--r:18px}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#view{max-width:560px;margin:0 auto;padding:18px 18px calc(110px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
+.mark{letter-spacing:.2em;font-weight:600;color:var(--gold);font-size:12px}
+h1{font-size:30px;line-height:1.1;font-weight:500;margin:18px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:13px;font-weight:500;color:var(--mut);margin:26px 0 10px}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:10px}
+.tap{display:block;width:100%;text-align:left}
+.big{font-size:40px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.unit{font-size:15px;color:var(--mut);font-weight:400;margin-left:4px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.small{font-size:13px;color:var(--mut)}
+.gold{color:var(--gold)}.red{color:var(--red)}.green{color:var(--green)}
+.spark{position:relative;height:64px;margin:12px 0 6px}
+.spark svg{position:absolute;inset:0;width:100%;height:100%}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:13px 14px;text-align:left;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-weight:500;font-size:20px;white-space:nowrap}
+.bar{height:4px;border-radius:4px;background:var(--s3);overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:4px;transition:width .4s ease}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:9px 15px;border-radius:99px;border:1px solid var(--line);background:var(--s1);font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--goldsoft);border-color:var(--gold);color:var(--gold)}
+.chip .n{font-size:12px;color:var(--mut)}
+.chip[aria-pressed=true] .n{color:var(--gold)}
+.cta{display:block;width:100%;min-height:54px;border-radius:16px;background:var(--gold);color:var(--goldink);font-weight:600;font-size:16px;margin-top:18px}
+.ghost{display:block;width:100%;min-height:50px;border-radius:16px;border:1px solid var(--line);background:var(--s1);font-weight:500;margin-top:10px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;background:var(--s2);border:1px solid var(--line);font-size:14px}
+.btn.gold{background:var(--goldsoft);border-color:var(--gold)}
+.flag{border-color:rgba(227,131,111,.5);background:rgba(227,131,111,.07)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.list li:last-child{border-bottom:0}
+label.f{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
+input.in,select.in,textarea.in{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--s2);padding:10px 12px;font-size:16px}
+textarea.in{min-height:110px;font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.soon li{color:var(--mut)}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(10,10,11,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
+nav .in{display:flex;width:100%;max-width:560px}
+nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;color:var(--dim);text-decoration:none;min-height:48px}
+nav a[aria-current=page]{color:var(--gold)}
+nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.sheet{position:fixed;inset:0;z-index:10;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6)}
+.sheet[hidden]{display:none}
+.panel{background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:10px 18px calc(22px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.2,1)}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--s3);margin:4px auto 10px}
+.panel h3{font-size:22px;font-weight:500;margin:6px 0 2px}
+.q{margin-top:18px}
+.q p{margin:0 0 8px;font-size:15px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 0;min-width:64px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--s2);font-size:14px}
+.seg button[aria-pressed=true]{border-color:var(--gold);background:var(--goldsoft);color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--s3);border:1px solid var(--line);padding:10px 16px;border-radius:99px;font-size:14px;z-index:20;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+@keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main id="view" aria-live="polite"></main>
+<nav aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
+<div id="toast" role="status"></div>
+<script>
+{
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dstr = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+// Day rolls over at 4 AM, not midnight: a 1 AM check-out still belongs to the same day.
+const DAY_START_HOUR = 4;
+const today = () => { const d = new Date(); if (d.getHours() < DAY_START_HOUR) d.setDate(d.getDate() - 1); return dstr(d); };
+const addDays = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return dstr(d); };
+const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+const fmtDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short'});
+const fmtKg = n => (Math.round(n * 10) / 10).toFixed(1);
+const fmtL = ml => (Math.round(ml / 100) / 10).toFixed(1).replace(/\.0$/, '');
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); };
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WORKOUTS = ['Push','Pull','Legs','Upper','Lower','Full body','Walk / cycle','Rest'];
+
+/* ---------- defaults: generic only. Personal details are entered on first open and stay on the phone. ---------- */
+const DEFAULTS = {
+  name: '', startWeight: null, startDate: null, goalLow: null, goalHigh: null, goalDate: null,
+  kcal: 2000, protein: 120, waterMl: 3000, steps: 8000, bedTarget: '23:30', wakeTypical: '07:00',
+  split: {Mon:'Push', Tue:'Pull', Wed:'Legs', Thu:'Walk / cycle', Fri:'Upper', Sat:'Lower', Sun:'Rest'},
+  habits: [
+    {id:'gym', label:'Gym'}, {id:'study', label:'Study AI'}, {id:'food', label:'Good food'},
+    {id:'sleep', label:'Sleep on time'}, {id:'work', label:'Focused work'}, {id:'noscroll', label:'No doom scrolling'}
+  ]
+};
+const S = { settings: structuredClone(DEFAULTS), days: {}, lastBackup: null };
+
+/* ---------- storage: on this phone only. No network calls, no cloud, no AI. ---------- */
+const LKEY = 'aura.v1';
+const Local = {
+  load() { try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j) { S.settings = {...structuredClone(DEFAULTS), ...j.settings}; S.days = j.days || {}; S.lastBackup = j.lastBackup || null; } } catch (e) {} },
+  save() { try { localStorage.setItem(LKEY, JSON.stringify({settings: S.settings, days: S.days, lastBackup: S.lastBackup})); } catch (e) { toast("Couldn't save on this phone. Copy a backup now."); } }
+};
+function saveSettings() { S.settings.updatedAt = Date.now(); Local.save(); }
+function saveDay(date) { S.days[date].updatedAt = Date.now(); Local.save(); }
+async function askPersist() { try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (e) {} }
+
+/* ---------- model ---------- */
+function day(date) {
+  return S.days[date] || (S.days[date] = {date, habits: {}, water: 0, weight: null, steps: null, sleep: null, checkin: null, checkout: null});
+}
+const weights = () => Object.values(S.days).filter(d => typeof d.weight === 'number').sort((a, b) => a.date < b.date ? -1 : 1).map(d => ({date: d.date, w: d.weight}));
+function currentWeight() { const w = weights(); return w.length ? w[w.length - 1].w : S.settings.startWeight; }
+function trendPerWeek() {
+  const w = weights().filter(p => daysBetween(p.date, today()) <= 28);
+  if (w.length < 3 || daysBetween(w[0].date, w[w.length - 1].date) < 5) return null;
+  const xs = w.map(p => daysBetween(w[0].date, p.date)), ys = w.map(p => p.w);
+  const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+  let num = 0, den = 0; xs.forEach((x, i) => { num += (x - mx) * (ys[i] - my); den += (x - mx) ** 2; });
+  return den ? num / den * 7 : null;
+}
+function neededPace() {
+  const wk = Math.max(daysBetween(today(), S.settings.goalDate), 1) / 7, c = currentWeight();
+  return {weeks: wk, hi: Math.max(c - S.settings.goalHigh, 0) / wk, lo: Math.max(c - S.settings.goalLow, 0) / wk};
+}
+function streak(id) {
+  let d = today(), n = 0;
+  if (!(S.days[d] && S.days[d].habits[id])) d = addDays(d, -1);
+  while (S.days[d] && S.days[d].habits[id]) { n++; d = addDays(d, -1); }
+  return n;
+}
+function breathingDays() {
+  let n = 0; for (let i = 0; i < 7; i++) { const d = S.days[addDays(today(), -i)]; if (d && d.checkout && d.checkout.breathing && d.checkout.breathing !== 'None') n++; } return n;
+}
+function sleepHours(s) {
+  if (!s || !s.bed || !s.wake) return null;
+  const [bh, bm] = s.bed.split(':').map(Number), [wh, wm] = s.wake.split(':').map(Number);
+  let m = (wh * 60 + wm) - (bh * 60 + bm); if (m <= 0) m += 1440; return m / 60;
+}
+const fmtSleep = h => h == null ? '—' : Math.floor(h) + ' h ' + pad(Math.round((h % 1) * 60)) + ' m';
+const plannedWorkout = date => S.settings.split[WD[new Date(date + 'T12:00:00').getDay()]] || 'Rest';
+function summary(d) {
+  const hs = S.settings.habits, done = hs.filter(h => d.habits[h.id]).length, co = d.checkout || {};
+  const parts = [done + '/' + hs.length + ' habits', fmtL(d.water) + ' L water'];
+  if (d.checkin && d.checkin.workout) parts.push(d.checkin.workout + (d.checkin.workout === 'Rest' ? '' : (co.workout === 'Yes' ? ' done' : co.workout === 'Partly' ? ' partly' : ' missed')));
+  if (d.steps) parts.push(d.steps.toLocaleString('en-IN') + ' steps');
+  if (co.mood) parts.push('mood ' + co.mood + '/5');
+  const miss = hs.filter(h => !d.habits[h.id]).map(h => h.label);
+  return {line: parts.join(' · '), miss: miss.length ? 'Missed: ' + miss.join(', ') + '.' : 'Every habit ticked today.'};
+}
+
+/* ---------- views ---------- */
+const ICONS = {
+  today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  food:'<path d="M4 11h16a8 8 0 0 1-16 0zM8 7c0-2 2-2 2-4M13 7c0-2 2-2 2-4"/>',
+  train:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
+  focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
+  learn:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+  more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
+};
+const TABS = [['today','Today'],['food','Food'],['train','Train'],['focus','Focus'],['learn','Learn'],['more','More']];
+const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : 'today'; };
+
+function renderTabs() {
+  const cur = tab();
+  $('#tabs').innerHTML = TABS.map(([id, l]) => `<a href="#${id}" ${id === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${l}</a>`).join('');
+}
+
+function viewToday() {
+  const t = today(), d = day(t), s = S.settings, hr = new Date().getHours();
+  const greet = hr < 4 ? 'Still up' : hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
+  const evening = hr >= 18 || hr < 4;
+  const cw = currentWeight(), tr = trendPerWeek(), np = neededPace();
+  const lastNight = d.sleep ? fmtSleep(sleepHours(d.sleep)) : null;
+  const wk = d.checkin ? d.checkin.workout : plannedWorkout(t);
+  const flags = [];
+  if (breathingDays() >= 3) flags.push(`Breathing symptoms logged on ${breathingDays()} of the last 7 days. Worth showing this log to your doctor.`);
+  if (np.lo > 1.0) flags.push(`Reaching ${s.goalLow} kg by ${fmtDate(s.goalDate)} needs about ${fmtKg(np.lo)} kg a week, above 1 kg. Check the target with your doctor; ${s.goalHigh} kg needs ${fmtKg(np.hi)} kg a week.`);
+  const w7 = weights().filter(p => daysBetween(p.date, t) <= 7);
+  const wkChange = w7.length >= 2 ? w7[w7.length - 1].w - w7[0].w : null;
+  const habitsDone = s.habits.filter(h => d.habits[h.id]).length;
+  let action;
+  if (!d.checkin) action = `<button class="cta" data-act="checkin">Start my day</button>`;
+  else if (!d.checkout) action = `<button class="${evening ? 'cta' : 'ghost'}" data-act="checkout">Evening check-out</button>`;
+  else action = '';
+  const sm = d.checkout ? summary(d) : null;
+  return `
+  <div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  <h1>${greet}${s.name ? ', ' + esc(s.name) : ''}</h1>
+  <p class="sub">${lastNight ? 'Slept ' + lastNight + ' · ' : ''}${esc(wk)}${d.checkin ? ' · day started ' + esc(d.checkin.at) : ''}</p>
+  ${action}
+  ${sm ? `<div class="card" style="margin-top:18px"><div class="small gold">Today, closed</div><p style="margin:6px 0 4px">${esc(sm.line)}</p><p class="small" style="margin:0">${esc(sm.miss)}</p></div>` : ''}
+  <h2>Body</h2>
+  <button class="card tap" data-act="weight" aria-label="Log weight">
+    <div class="row"><span class="small">Weight</span><span class="small ${wkChange != null && wkChange <= 0 ? 'gold' : ''}">${wkChange == null ? 'Log 2+ weigh-ins for a trend' : (wkChange <= 0 ? '−' : '+') + fmtKg(Math.abs(wkChange)) + ' kg this week'}</span></div>
+    <div style="margin-top:8px"><span class="big">${fmtKg(cw)}</span><span class="unit">kg</span></div>
+    <div class="spark" id="spark"></div>
+    <div class="row small"><span>${fmtKg(Math.max(cw - s.goalHigh, 0))} kg to ${s.goalHigh} · goal ${s.goalLow}–${s.goalHigh} by ${esc(fmtDate(s.goalDate))}</span></div>
+    <div class="row small" style="margin-top:4px"><span>Needed ${fmtKg(np.hi)}–${fmtKg(np.lo)} kg/wk</span><span>${tr == null ? 'Trend after a week of logs' : 'Your trend ' + (tr <= 0 ? '−' : '+') + fmtKg(Math.abs(tr)) + ' kg/wk'}</span></div>
+  </button>
+  <div class="grid">
+    <button class="tile" data-act="water"><span class="small">Water</span><span><b>${fmtL(d.water)} / ${fmtL(s.waterMl)} L</b><div class="bar"><i style="width:${Math.min(100, d.water / s.waterMl * 100)}%"></i></div></span></button>
+    <button class="tile" data-act="steps"><span class="small">Steps</span><span><b>${d.steps ? d.steps.toLocaleString('en-IN') : '0'}</b> <span class="small">/ ${s.steps.toLocaleString('en-IN')}</span><div class="bar"><i style="width:${Math.min(100, (d.steps || 0) / s.steps * 100)}%"></i></div></span></button>
+    <div class="tile"><span class="small">Protein target</span><span><b>${s.protein} g</b><div class="small">Logging arrives with Food</div></span></div>
+    <div class="tile"><span class="small">Calorie target</span><span><b>${s.kcal.toLocaleString('en-IN')}</b><div class="small">Estimate · edit in More</div></span></div>
+  </div>
+  <h2>Discipline · ${habitsDone}/${s.habits.length}</h2>
+  <div class="chips">${s.habits.map(h => { const on = !!d.habits[h.id], n = streak(h.id); return `<button class="chip" aria-pressed="${on}" data-habit="${esc(h.id)}">${esc(h.label)}${n ? `<span class="n">${n}d</span>` : ''}</button>`; }).join('')}</div>
+  <h2>Focus goal</h2>
+  <button class="card tap" data-act="focus"><span style="${d.checkin && d.checkin.focus ? '' : 'color:var(--mut)'}">${esc(d.checkin && d.checkin.focus ? d.checkin.focus : 'Set the one thing that makes today a win')}</span></button>
+  ${flags.length ? `<h2>Worth knowing</h2>${flags.map(f => `<div class="card flag small" style="color:var(--ink)">${esc(f)}</div>`).join('')}` : ''}
+  ${backupNudge()}
+  <p class="small" style="margin-top:22px;text-align:center;color:var(--dim)">Stored only on this phone · your data is never sent anywhere</p>`;
+}
+
+function viewSoon(title, lead, items) {
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
+  <h1>${title}</h1><p class="sub">${lead}</p>
+  <div class="card" style="margin-top:18px"><div class="small gold">Arriving in the next build</div><ul class="list soon">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+}
+const viewFood = () => viewSoon('Food', 'South Indian meals in one tap, with meal prep that knows what is in your fridge.', ['Saved meals: egg dosa, idli, chicken rice, curd rice, paneer, soya','Protein, calories, carbs, fat (estimates labelled)','Meal-prep batches and portions left','Inventory, expiry dates, grocery list','₹5,000–6,000 monthly food budget']);
+const viewTrain = () => viewSoon('Train', 'Your splits, your weights, your records.', ['Push, pull, legs, upper, lower, full body','Sets, reps, weight, rest timer','Personal records and volume','Walking and cycling minutes','Sleep log and consistency']);
+const viewFocus = () => viewSoon('Focus', 'Swap the scroll for something that pays you back.', ['Focus timer and sessions','"I want to scroll" button: 5-minute podcast or lesson instead','Minutes focused vs minutes scrolled','iPhone Shortcut: opening Instagram opens AURA','Money: expenses in ₹ with monthly totals']);
+const viewLearn = () => viewSoon('Learn', 'Python and SQL you run on your phone, and AI one concept at a time.', ['Python that runs on your phone (no data sent)','SQL on treasury-style data: bank statements, GL, recons','AI track: basics → ML → LLMs → agents','Daily lesson ticks "Study AI" automatically','CMA question of the day']);
+
+function viewMore() {
+  const s = S.settings, w = weights().slice(-30).reverse();
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
+  <h1>More</h1><p class="sub">Weight history, goals, targets and your data.</p>
+  <h2>Weight log</h2>
+  <div class="card">${w.length ? `<ul class="list">${w.map(p => `<li><span>${esc(fmtDate(p.date))}</span><span>${fmtKg(p.w)} kg <button class="btn" style="margin-left:8px" data-delw="${esc(p.date)}" aria-label="Delete weight for ${esc(p.date)}">Delete</button></span></li>`).join('')}</ul>` : '<p class="small" style="margin:0">No weigh-ins yet. Start weight is ' + s.startWeight + ' kg.</p>'}
+  <button class="ghost" data-act="weight">Log a weight</button></div>
+  <h2>Goals and targets</h2>
+  <form class="card" id="setForm">
+    <label class="f" for="f-name">Name</label><input class="in" id="f-name" name="name" value="${esc(s.name)}">
+    <div class="two"><div><label class="f" for="f-gl">Goal low (kg)</label><input class="in" id="f-gl" name="goalLow" type="number" step="0.5" inputmode="decimal" value="${s.goalLow ?? ''}"></div>
+    <div><label class="f" for="f-gh">Goal high (kg)</label><input class="in" id="f-gh" name="goalHigh" type="number" step="0.5" inputmode="decimal" value="${s.goalHigh ?? ''}"></div></div>
+    <div class="two"><div><label class="f" for="f-gd">Goal date</label><input class="in" id="f-gd" name="goalDate" type="date" value="${esc(s.goalDate || '')}"></div>
+    <div><label class="f" for="f-sw">Start weight (kg)</label><input class="in" id="f-sw" name="startWeight" type="number" step="0.1" inputmode="decimal" value="${s.startWeight ?? ''}"></div></div>
+    <div class="two"><div><label class="f" for="f-kc">Calories (estimate)</label><input class="in" id="f-kc" name="kcal" type="number" inputmode="numeric" value="${s.kcal}"></div>
+    <div><label class="f" for="f-pr">Protein (g)</label><input class="in" id="f-pr" name="protein" type="number" inputmode="numeric" value="${s.protein}"></div></div>
+    <div class="two"><div><label class="f" for="f-wa">Water (ml)</label><input class="in" id="f-wa" name="waterMl" type="number" step="250" inputmode="numeric" value="${s.waterMl}"></div>
+    <div><label class="f" for="f-st">Steps</label><input class="in" id="f-st" name="steps" type="number" step="500" inputmode="numeric" value="${s.steps}"></div></div>
+    <div class="two"><div><label class="f" for="f-bt">Bedtime target</label><input class="in" id="f-bt" name="bedTarget" type="time" value="${esc(s.bedTarget)}"></div>
+    <div><label class="f" for="f-wt">Usual wake time</label><input class="in" id="f-wt" name="wakeTypical" type="time" value="${esc(s.wakeTypical)}"></div></div>
+    <label class="f">Weekly split</label>
+    <div class="two">${WD.slice(1).concat('Sun').map(k => `<select class="in" name="split-${k}" aria-label="${k} workout">${WORKOUTS.map(o => `<option ${s.split[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select>`).join('')}</div>
+    <p class="small">Mon to Sun, in order. Calorie and protein targets are starting estimates, not prescriptions. Set them with your doctor or dietitian.</p>
+    <button class="cta" type="submit">Save targets</button>
+  </form>
+  <h2>Your data</h2>
+  <div class="card">
+    <p class="small" style="margin:0 0 6px">Everything stays on this phone. AURA never sends your data anywhere and has no AI. If the phone is lost or Safari data is cleared, only a backup brings it back. Last backup: ${S.lastBackup ? esc(fmtDate(S.lastBackup)) : 'never'}.</p>
+    <button class="ghost" data-act="backup">Copy backup</button>
+    <button class="ghost" data-act="restore">Restore from backup</button>
+    <button class="ghost red" data-act="wipe">Delete all data</button>
+  </div>`;
+}
+
+function drawSpark() {
+  const el = $('#spark'); if (!el) return;
+  const draw = () => {
+    const W = el.clientWidth, H = el.clientHeight, pts = weights().filter(p => daysBetween(p.date, today()) <= 60);
+    if (pts.length < 2) { el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="#2a2a2f"/><text x="0" y="${H / 2}" fill="#5f5d58" font-size="12">Your trend line appears after two weigh-ins</text></svg>`; return; }
+    const ws = pts.map(p => p.w), lo = Math.min(...ws) - 0.6, hi = Math.max(...ws) + 0.3;
+    const t0 = pts[0].date, span = Math.max(daysBetween(t0, pts[pts.length - 1].date), 1);
+    const X = p => 4 + daysBetween(t0, p.date) / span * (W - 8), Y = w => 4 + (hi - w) / (hi - lo) * (H - 8);
+    const line = pts.map(p => X(p).toFixed(1) + ',' + Y(p.w).toFixed(1)).join(' ');
+    const last = pts[pts.length - 1];
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight trend, last ${pts.length} weigh-ins"><line x1="0" y1="${H - 1}" x2="${W}" y2="${H - 1}" stroke="#2a2a2f"/><polyline points="${line}" fill="none" stroke="#cdb07a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last).toFixed(1)}" cy="${Y(last.w).toFixed(1)}" r="3.5" fill="#cdb07a"/></svg>`;
+  };
+  draw(); if (drawSpark.ro) drawSpark.ro.disconnect(); drawSpark.ro = new ResizeObserver(draw); drawSpark.ro.observe(el);
+}
+
+const needsSetup = () => !(S.settings.startWeight > 0 && S.settings.goalHigh > 0 && S.settings.goalLow > 0 && S.settings.goalDate);
+function viewSetup() {
+  const d = new Date(); d.setMonth(d.getMonth() + 4); const def = dstr(d);
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
+  <h1>Set up AURA</h1><p class="sub">About 20 seconds. Saved only on this phone; never sent anywhere.</p>
+  <form class="card" id="setupForm" style="margin-top:18px" novalidate>
+    <label class="f" for="u-name">Your name</label><input class="in" id="u-name" name="name" autocomplete="given-name" placeholder="Arjun">
+    <div class="two"><div><label class="f" for="u-w">Weight today (kg)</label><input class="in" id="u-w" name="w" type="number" step="0.1" inputmode="decimal" placeholder="80"></div>
+    <div><label class="f" for="u-gd">Goal date</label><input class="in" id="u-gd" name="gd" type="date" min="${today()}" value="${def}"></div></div>
+    <div class="two"><div><label class="f" for="u-gl">Goal low (kg)</label><input class="in" id="u-gl" name="gl" type="number" step="0.5" inputmode="decimal" placeholder="70"></div>
+    <div><label class="f" for="u-gh">Goal high (kg)</label><input class="in" id="u-gh" name="gh" type="number" step="0.5" inputmode="decimal" placeholder="73"></div></div>
+    <p class="small">Calorie, protein, water and step targets start generic. Set them in More, ideally with your doctor or dietitian.</p>
+    <p class="small red" id="u-err" hidden></p>
+    <button class="cta" type="submit">Start using AURA</button>
+  </form>
+  <button class="ghost" data-act="restore">Restore from a backup instead</button>`;
+}
+function render() {
+  if (needsSetup() && tab() !== 'more') { $('#view').innerHTML = viewSetup(); renderTabs(); return; }
+  const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, learn: viewLearn, more: viewMore}[tab()];
+  $('#view').innerHTML = v(); renderTabs(); drawSpark();
+}
+
+/* ---------- sheets ---------- */
+function openSheet(html, onMount) {
+  $('#panel').innerHTML = '<div class="grab"></div>' + html; $('#sheet').hidden = false;
+  document.body.style.overflow = 'hidden'; if (onMount) onMount($('#panel'));
+  const f = $('#panel').querySelector('[autofocus]'); if (f) f.focus();
+}
+function closeSheet() { $('#sheet').hidden = true; document.body.style.overflow = ''; }
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet(); });
+const seg = (name, opts, val) => `<div class="seg" data-seg="${name}">${opts.map(o => `<button type="button" aria-pressed="${o === val}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+function wireSegs(p) { p.querySelectorAll('[data-seg]').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); })); }
+const segVal = (p, name) => { const b = p.querySelector(`[data-seg="${name}"] [aria-pressed="true"]`); return b ? b.dataset.v : null; };
+
+function sheetCheckin() {
+  const t = today(), d = day(t), s = S.settings, sl = d.sleep || {bed: '02:00', wake: s.wakeTypical};
+  openSheet(`<h3>Start my day</h3><p class="small">About 30 seconds. Tap the keyboard mic to speak instead of typing.</p>
+    <div class="q"><p>Last night's sleep</p><div class="two"><div><label class="f" for="c-bed">Slept at</label><input class="in" id="c-bed" type="time" value="${esc(sl.bed)}"></div><div><label class="f" for="c-wake">Woke at</label><input class="in" id="c-wake" type="time" value="${esc(sl.wake)}"></div></div></div>
+    <div class="q"><label class="f" for="c-w" style="margin-top:0;font-size:15px;color:var(--ink)">Weight this morning (optional)</label><input class="in" id="c-w" type="number" step="0.1" inputmode="decimal" placeholder="${fmtKg(currentWeight())}" value="${d.weight ?? ''}"></div>
+    <div class="q"><p>Today's training</p>${seg('wk', WORKOUTS, plannedWorkout(t))}</div>
+    <div class="q"><label class="f" for="c-focus" style="margin-top:0;font-size:15px;color:var(--ink)">One focus for today</label><input class="in" id="c-focus" placeholder="Finish SQL joins lesson and apply to 2 roles" value="${esc(d.checkin ? d.checkin.focus : '')}"></div>
+    <p class="small red" id="c-err" hidden></p>
+    <button class="cta" id="c-go">Start my day</button>`, p => {
+    wireSegs(p);
+    p.querySelector('#c-go').addEventListener('click', () => {
+      const wv = p.querySelector('#c-w').value.trim(), w = wv === '' ? null : Number(wv);
+      if (w !== null && !(w >= 30 && w <= 250)) { const e = p.querySelector('#c-err'); e.textContent = 'Enter a weight between 30 and 250 kg, or leave it empty.'; e.hidden = false; return; }
+      d.sleep = {bed: p.querySelector('#c-bed').value, wake: p.querySelector('#c-wake').value};
+      if (w !== null) d.weight = w;
+      const now = new Date();
+      d.checkin = {at: pad(now.getHours()) + ':' + pad(now.getMinutes()), workout: segVal(p, 'wk') || plannedWorkout(t), focus: p.querySelector('#c-focus').value.trim()};
+      saveDay(t); closeSheet(); render(); toast('Day started');
+    });
+  });
+}
+
+function sheetCheckout() {
+  const t = today(), d = day(t), s = S.settings, co = d.checkout || {};
+  const wk = d.checkin ? d.checkin.workout : plannedWorkout(t), open = s.habits.filter(h => !d.habits[h.id]);
+  openSheet(`<h3>Evening check-out</h3><p class="small">Only what AURA doesn't already know.</p>
+    ${wk !== 'Rest' ? `<div class="q"><p>${esc(wk)}: done?</p>${seg('workout', ['Yes','Partly','No'], co.workout)}</div>` : ''}
+    <div class="q"><p>Meals on plan?</p>${seg('meals', ['Yes','Mostly','No'], co.meals)}</div>
+    <div class="q"><p>Protein, ${s.protein} g?</p>${seg('protein', ['Yes','Close','No'], co.protein)}</div>
+    ${d.water < s.waterMl ? `<div class="q"><p>Water: ${fmtL(d.water)} of ${fmtL(s.waterMl)} L logged</p><div class="seg" id="co-water"><button type="button" data-ml="250">+250 ml</button><button type="button" data-ml="500">+500 ml</button><button type="button" data-ml="${s.waterMl - d.water}">Hit target</button></div></div>` : ''}
+    ${d.steps ? '' : `<div class="q"><label class="f" for="co-steps" style="margin-top:0;font-size:15px;color:var(--ink)">Steps (from your phone's Health app)</label><input class="in" id="co-steps" type="number" inputmode="numeric" placeholder="7500"></div>`}
+    <div class="q"><p>Digestion</p>${seg('digestion', ['Good','Okay','Upset'], co.digestion)}</div>
+    <div class="q"><p>Breathing</p>${seg('breathing', ['None','Mild','Significant'], co.breathing)}</div>
+    <div class="q"><p>Mood</p>${seg('mood', ['1','2','3','4','5'], co.mood ? String(co.mood) : null)}</div>
+    ${open.length ? `<div class="q"><p>Anything else done today?</p><div class="chips" id="co-h">${open.map(h => `<button type="button" class="chip" aria-pressed="false" data-h="${esc(h.id)}">${esc(h.label)}</button>`).join('')}</div></div>` : ''}
+    <p class="small red" id="co-err" hidden></p>
+    <button class="cta" id="co-go">Close the day</button>`, p => {
+    wireSegs(p);
+    const wb = p.querySelector('#co-water');
+    if (wb) wb.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; d.water = Math.min(d.water + Number(b.dataset.ml), 10000); saveDay(t); b.closest('.q').querySelector('p').textContent = 'Water: ' + fmtL(d.water) + ' of ' + fmtL(s.waterMl) + ' L logged'; });
+    const hc = p.querySelector('#co-h');
+    if (hc) hc.addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+    p.querySelector('#co-go').addEventListener('click', () => {
+      const st = p.querySelector('#co-steps');
+      if (st && st.value.trim() !== '') { const n = Number(st.value); if (!(n >= 0 && n <= 100000)) { const e = p.querySelector('#co-err'); e.textContent = 'Steps should be between 0 and 100,000.'; e.hidden = false; return; } d.steps = Math.round(n); }
+      if (hc) hc.querySelectorAll('[aria-pressed="true"]').forEach(b => d.habits[b.dataset.h] = true);
+      const m = segVal(p, 'mood');
+      d.checkout = {at: new Date().toISOString(), workout: wk === 'Rest' ? 'Rest' : segVal(p, 'workout'), meals: segVal(p, 'meals'), protein: segVal(p, 'protein'), digestion: segVal(p, 'digestion'), breathing: segVal(p, 'breathing'), mood: m ? Number(m) : null};
+      if (d.checkout.workout === 'Yes' && wk !== 'Walk / cycle') d.habits.gym = true;
+      saveDay(t); closeSheet(); render(); toast('Day closed');
+    });
+  });
+}
+
+function sheetWater() {
+  const t = today(), d = day(t), s = S.settings;
+  openSheet(`<h3>Water</h3><p class="small" id="w-now">${fmtL(d.water)} of ${fmtL(s.waterMl)} L today</p>
+    <div class="seg q" id="w-add"><button type="button" data-ml="150">150 ml</button><button type="button" data-ml="250">250 ml</button><button type="button" data-ml="500">500 ml</button></div>
+    <div class="two q"><input class="in" id="w-custom" type="number" inputmode="numeric" placeholder="Custom ml" aria-label="Custom amount in ml"><button class="btn gold" id="w-c">Add</button></div>
+    <p class="small red" id="w-err" hidden></p>
+    <button class="ghost" id="w-undo">Undo last</button><button class="cta" data-close>Done</button>`, p => {
+    const log = d.waterLog || (d.waterLog = []);
+    const add = ml => { d.water = Math.max(0, Math.min(d.water + ml, 10000)); log.push(ml); saveDay(t); p.querySelector('#w-now').textContent = fmtL(d.water) + ' of ' + fmtL(s.waterMl) + ' L today'; render(); };
+    p.querySelector('#w-add').addEventListener('click', e => { const b = e.target.closest('button'); if (b) add(Number(b.dataset.ml)); });
+    p.querySelector('#w-c').addEventListener('click', () => { const n = Number(p.querySelector('#w-custom').value); const er = p.querySelector('#w-err'); if (!(n > 0 && n <= 2000)) { er.textContent = 'Enter between 1 and 2,000 ml.'; er.hidden = false; return; } er.hidden = true; add(n); p.querySelector('#w-custom').value = ''; });
+    p.querySelector('#w-undo').addEventListener('click', () => { const ml = log.pop(); if (ml) { d.water = Math.max(0, d.water - ml); saveDay(t); p.querySelector('#w-now').textContent = fmtL(d.water) + ' of ' + fmtL(s.waterMl) + ' L today'; render(); } });
+  });
+}
+
+function sheetNumber(title, label, val, min, max, step, onSave) {
+  openSheet(`<h3>${title}</h3><label class="f" for="n-in">${label}</label><input class="in" id="n-in" type="number" step="${step}" inputmode="decimal" value="${val ?? ''}" autofocus>
+    <div id="n-extra"></div><p class="small red" id="n-err" hidden></p><button class="cta" id="n-go">Save</button>`, p => {
+    p.querySelector('#n-go').addEventListener('click', () => { const n = Number(p.querySelector('#n-in').value); if (p.querySelector('#n-in').value === '' || !(n >= min && n <= max)) { const e = p.querySelector('#n-err'); e.textContent = `Enter a number between ${min} and ${max}.`; e.hidden = false; return; } onSave(n, p); closeSheet(); render(); });
+  });
+}
+function sheetWeight() {
+  sheetNumber('Log weight', 'Weight (kg), same time each morning works best', day(today()).weight ?? '', 30, 250, 0.1, (n, p) => {
+    const dt = p.querySelector('#n-date').value || today(); day(dt).weight = Math.round(n * 10) / 10; saveDay(dt); toast('Weight saved');
+  });
+  $('#n-extra').innerHTML = `<label class="f" for="n-date">Date</label><input class="in" id="n-date" type="date" max="${today()}" value="${today()}">`;
+}
+
+function sheetFocus() {
+  const t = today(), d = day(t);
+  openSheet(`<h3>Focus goal</h3><label class="f" for="fg">The one thing that makes today a win</label><input class="in" id="fg" value="${esc(d.checkin ? d.checkin.focus : '')}" placeholder="Finish SQL joins lesson" autofocus><button class="cta" id="fg-go">Save</button>`, p => {
+    p.querySelector('#fg-go').addEventListener('click', () => { d.checkin = {...(d.checkin || {at: '', workout: plannedWorkout(t)}), focus: p.querySelector('#fg').value.trim()}; saveDay(t); closeSheet(); render(); });
+  });
+}
+
+function backupNudge() {
+  const n = S.lastBackup ? daysBetween(S.lastBackup, today()) : null, has = Object.keys(S.days).length > 2;
+  if (!has || (n !== null && n < 7)) return '';
+  return `<button class="card tap" data-act="backup" style="margin-top:12px"><span class="small gold">Backup</span><p style="margin:4px 0 0">${n === null ? 'No backup yet.' : 'Last backup ' + n + ' days ago.'} Your data lives only on this phone, so save a copy to Files or Notes.</p></button>`;
+}
+function sheetBackup() {
+  const json = JSON.stringify({app: 'AURA', v: 1, exported: new Date().toISOString(), settings: S.settings, days: S.days});
+  const done = () => { S.lastBackup = today(); Local.save(); render(); };
+  openSheet(`<h3>Backup</h3><p class="small">Save this to the Files app or paste it into Notes. It never leaves your phone unless you send it somewhere.</p><textarea class="in" id="bk" readonly></textarea><button class="cta" id="bk-file">Save to Files</button><button class="ghost" id="bk-copy">Copy text</button>`, p => {
+    const ta = p.querySelector('#bk'); ta.value = json;
+    p.querySelector('#bk-file').addEventListener('click', async () => {
+      try {
+        const file = new File([json], 'aura-backup-' + today() + '.json', {type: 'application/json'});
+        if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file]}); done(); toast('Backup saved'); return; }
+        throw 0;
+      } catch (e) { if (e && e.name === 'AbortError') return; toast('Saving files is blocked here. Use Copy text.'); }
+    });
+    p.querySelector('#bk-copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(json); done(); toast('Backup copied. Paste it into Notes.'); } catch (e) { ta.focus(); ta.select(); toast('Select all and copy'); } });
+  });
+}
+function sheetRestore() {
+  openSheet(`<h3>Restore</h3><p class="small">Paste a backup. Days in the backup replace the same days here.</p><input class="in" id="rs-file" type="file" accept=".json,application/json" aria-label="Choose backup file"><textarea class="in" id="rs" placeholder="Or paste backup text here" style="margin-top:10px"></textarea><p class="small red" id="rs-err" hidden></p><button class="cta" id="rs-go">Restore</button>`, p => {
+    p.querySelector('#rs-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) p.querySelector('#rs').value = await f.text(); });
+    p.querySelector('#rs-go').addEventListener('click', () => {
+      try {
+        const j = JSON.parse(p.querySelector('#rs').value);
+        if (j.app !== 'AURA' || typeof j.days !== 'object') throw 0;
+        S.settings = {...structuredClone(DEFAULTS), ...j.settings}; saveSettings();
+        Object.entries(j.days).forEach(([k, v]) => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v && typeof v === 'object') { S.days[k] = {...v, date: k}; saveDay(k); } });
+        closeSheet(); render(); toast('Backup restored');
+      } catch (e) { const er = p.querySelector('#rs-err'); er.textContent = "That doesn't look like an AURA backup."; er.hidden = false; }
+    });
+  });
+}
+function sheetWipe() {
+  openSheet(`<h3>Delete all data?</h3><p class="small">This removes every day, weight and setting from this phone. Copy a backup first if you might want it.</p>
+    <label class="f" for="wp">Type DELETE to confirm</label><input class="in" id="wp" autocomplete="off"><p class="small red" id="wp-err" hidden></p>
+    <button class="cta" style="background:var(--red);color:#1d0d09" id="wp-go">Delete everything</button><button class="ghost" data-close>Cancel</button>`, p => {
+    p.querySelector('#wp-go').addEventListener('click', async () => {
+      if (p.querySelector('#wp').value.trim() !== 'DELETE') { const e = p.querySelector('#wp-err'); e.textContent = 'Type DELETE in capitals.'; e.hidden = false; return; }
+      S.days = {}; S.lastBackup = null; S.settings = structuredClone(DEFAULTS); try { localStorage.removeItem(LKEY); } catch (e) {}
+      closeSheet(); location.hash = '#today'; render(); toast('All data deleted');
+    });
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-habit]');
+  if (h) { const t = today(), d = day(t), id = h.dataset.habit; d.habits[id] = !d.habits[id]; saveDay(t); render(); return; }
+  const dw = e.target.closest('[data-delw]');
+  if (dw) { const d = S.days[dw.dataset.delw]; if (d) { d.weight = null; saveDay(d.date); render(); toast('Weight removed'); } return; }
+  const a = e.target.closest('[data-act]'); if (!a) return;
+  ({checkin: sheetCheckin, checkout: sheetCheckout, water: sheetWater, weight: sheetWeight, focus: sheetFocus, backup: sheetBackup, restore: sheetRestore, wipe: sheetWipe,
+    steps: () => sheetNumber('Steps', "Today's steps (from your phone's Health app)", day(today()).steps ?? '', 0, 100000, 1, n => { day(today()).steps = Math.round(n); saveDay(today()); })
+  })[a.dataset.act]?.();
+});
+document.addEventListener('submit', e => {
+  if (e.target.id === 'setupForm') {
+    e.preventDefault(); const f = new FormData(e.target), n = k => Number(f.get(k)), err = $('#u-err');
+    const w = n('w'), gl = n('gl'), gh = n('gh'), gd = String(f.get('gd') || '');
+    const bad = !(w >= 30 && w <= 250) ? 'Enter your weight between 30 and 250 kg.' : !(gl >= 30 && gh >= gl && gh <= 250) ? 'Goal low must be at or below goal high.' : !(gd > today()) ? 'Pick a goal date in the future.' : '';
+    if (bad) { err.textContent = bad; err.hidden = false; return; }
+    Object.assign(S.settings, {name: String(f.get('name') || '').trim(), startWeight: w, startDate: today(), goalLow: gl, goalHigh: gh, goalDate: gd});
+    day(today()).weight = Math.round(w * 10) / 10; saveDay(today()); saveSettings(); render(); toast('All set'); return;
+  }
+  if (e.target.id !== 'setForm') return; e.preventDefault();
+  const f = new FormData(e.target), s = S.settings, num = k => Number(f.get(k));
+  const gl = num('goalLow'), gh = num('goalHigh');
+  if (!(gl >= 30 && gh >= gl && gh <= 250)) { toast('Goal low must be at or below goal high'); return; }
+  Object.assign(s, {name: String(f.get('name') || '').trim(), goalLow: gl, goalHigh: gh, goalDate: f.get('goalDate') || s.goalDate,
+    startWeight: num('startWeight') || s.startWeight, kcal: num('kcal') || s.kcal, protein: num('protein') || s.protein,
+    waterMl: num('waterMl') || s.waterMl, steps: num('steps') || s.steps, bedTarget: f.get('bedTarget') || s.bedTarget, wakeTypical: f.get('wakeTypical') || s.wakeTypical});
+  ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(k => { const v = f.get('split-' + k); if (WORKOUTS.includes(v)) s.split[k] = v; });
+  saveSettings(); toast('Targets saved'); render();
+});
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+
+/* ---------- start ---------- */
+Local.load(); render(); askPersist();
+if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+window.__aura = {S, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+}
+</script>
+</body>
+</html>

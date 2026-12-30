@@ -1,0 +1,27 @@
+# AURA — Build Plan
+
+Web app installed via Safari > Share > Add to Home Screen, hosted on the user's GitHub Pages (yashwanthps3-creator/AURAA).
+PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only in the phone's storage + user-saved backup file.
+
+## Milestones (checkpoint with user after each)
+- [x] v1 Core: first-open setup, design system, Morning check-in, Evening check-out, habits + streaks, water, steps, weight trend + needed pace, focus goal, targets, backup/restore/delete, offline PWA
+- [ ] Learn: Python (Pyodide) + SQL (sql.js) self-hosted in this repo, treasury-style datasets, AI track, CMA question of the day
+- [ ] Food: South Indian food library (estimates labelled), saved meals, protein/calories
+- [ ] Meal prep + inventory: purchases, batches, expiry, grocery list, Rs.5-6k budget
+- [ ] Train + sleep: splits, sets/reps/weight, PRs, cardio, sleep consistency
+- [ ] Focus + money: focus timer, scroll-urge redirect, podcast list, Shortcuts guide, expenses in INR
+- [ ] Jobs + reports: manual application tracker, weekly/monthly charts, copy-out weekly report
+
+## Decisions
+- No personal details in this repo (it is public). Name, weight and goals are entered on first open and stored only on the phone.
+- App shows the pace a goal needs and flags anything above 1 kg/week.
+- Day rolls over at 4 AM, not midnight, for late sleepers.
+- No external feeds into the app (it makes no network calls).
+
+## Verification
+`npm run verify`: 25 Playwright checks on 390/360px iPhone viewports, offline test, privacy grep.
+
+## Review
+- v1 (26 Nov): all checks pass. Removed cloud db sync, AI capabilities, Google Fonts.
+- 31 Dec: workspace was reset; v1 rebuilt from the surviving copy with all fixes reapplied; verify passes again.
+- 31 Dec: removed hard-coded personal defaults (name, age, height, weight, goal) from public code; added first-open setup. verify passes.
