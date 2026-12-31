@@ -3,3 +3,4 @@
 - 26 Nov 2026: Day boundary is 4 AM, not midnight, for late sleepers. Test time-dependent logic with a fixed clock.
 - 31 Dec 2026: Work that only lives in the session workspace can vanish. Push to the repo as soon as it is reachable.
 - 31 Dec 2026: The repo is public. Never put the user's personal details (name, body stats, goals, health, routine) in code, defaults, tests or task notes. Use generic defaults and on-phone setup.
+- 31 Dec 2026: scrollWidth checks miss clipped content because body uses overflow-x:clip. Also check element bounding boxes against the viewport width.

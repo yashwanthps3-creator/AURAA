@@ -83,7 +83,7 @@ with sync_playwright() as p:
     check(pg.locator('h1').inner_text() == 'Set up AURA', 'after wipe, setup shows again')
 
     pg.set_viewport_size({'width': 360, 'height': 780}); pg.goto(URL + '#today'); pg.wait_for_timeout(200)
-    check(pg.evaluate('document.documentElement.scrollWidth <= 360'), 'no sideways scroll at 360px')
+    check(pg.evaluate("document.documentElement.scrollWidth <= 360 && ![...document.querySelectorAll('#view *')].some(e => e.offsetParent && e.getBoundingClientRect().right > 361)"), 'no sideways scroll at 360px')
 
     pg2 = ctx.new_page(); pg2.clock.install(time='2026-11-27T01:30:00+05:30'); pg2.goto(URL); pg2.wait_for_timeout(200)
     check(pg2.evaluate('window.__aura.today()') == '2026-11-26', '01:30 counts as previous day')

@@ -33,7 +33,7 @@ with sync_playwright() as p:
     pg.click('[data-tr=logset][data-i="0"]'); pg.click('[data-tr=logset][data-i="0"]'); pg.wait_for_timeout(80)
     check(pg.locator('.setc').count() == 3, 'three sets logged')
     pg.set_viewport_size({'width': 360, 'height': 780}); pg.wait_for_timeout(80)
-    check(pg.evaluate('document.documentElement.scrollWidth <= 360'), 'workout fits a 360px screen')
+    check(pg.evaluate("document.documentElement.scrollWidth <= 360 && ![...document.querySelectorAll('#view *')].some(e => e.offsetParent && e.getBoundingClientRect().right > 361)"), 'workout fits a 360px screen')
     pg.screenshot(path=f'{SHOTS}/train-workout.png', full_page=True)
     pg.set_viewport_size({'width': 390, 'height': 844})
     pg.click('[data-tr=finish]'); pg.click('[data-seg=pain] [data-v="3-4"]'); pg.click('#fi-go'); pg.wait_for_timeout(100)

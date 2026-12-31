@@ -6,8 +6,7 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 ## Milestones (checkpoint with user after each)
 - [x] v1 Core: first-open setup, design system, Morning check-in, Evening check-out, habits + streaks, water, steps, weight trend + needed pace, focus goal, targets, backup/restore/delete, offline PWA
 - [ ] Food next, then Focus, then Learn: Python (Pyodide) + SQL (sql.js) self-hosted in this repo, treasury-style datasets, AI track, CMA question of the day
-- [ ] Food: South Indian food library (estimates labelled), saved meals, protein/calories
-- [ ] Meal prep + inventory: purchases, batches, expiry, grocery list, Rs.5-6k budget
+- [x] Food: 20 high-protein dishes (chicken/paneer/soya/eggs, any cuisine) with macros computed from verified per-ingredient values, food log with portions + extra roti/rice, live protein/calorie tiles on Today, meal-prep batches (3-day fridge flag), weekly plan -> grocery list, monthly budget in INR, custom foods
 - [x] Train: workout logger from split (rest timer, last-time prefill, suggested-not-automatic progression), athletic plan (single-leg, carries, core), easy-return joint-friendly phase (14 days), daily 10-min mobility, sport/cardio calories (2024 Compendium METs), records + weekly volume, 14-night sleep stats, coach notes on phone
 - [ ] Focus + money: focus timer, scroll-urge redirect, podcast list, Shortcuts guide, expenses in INR
 - [ ] Jobs + reports: manual application tracker, weekly/monthly charts, copy-out weekly report
@@ -26,3 +25,4 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 - 31 Dec: workspace was reset; v1 rebuilt from the surviving copy with all fixes reapplied; verify passes again.
 - 31 Dec: removed hard-coded personal defaults (name, age, height, weight, goal) from public code; added first-open setup. verify passes.
 - 31 Dec: Train tab built; 23 Train checks pass. Order agreed: Train -> Food -> Focus -> Learn.
+- 31 Dec: Food tab built (21 checks). Added stricter 'nothing cut off at right edge' checks to all suites after a clipped-layout bug the old overflow check missed.

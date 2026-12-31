@@ -60,6 +60,7 @@ h2{font-size:13px;font-weight:500;color:var(--mut);margin:26px 0 10px}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
 .list li:last-child{border-bottom:0}
+.list li>:first-child{flex:1 1 auto;min-width:0}.list li>:last-child:not(:first-child){flex:none;margin-left:10px;white-space:nowrap}
 label.f{display:block;font-size:13px;color:var(--mut);margin:14px 0 6px}
 input.in,select.in,textarea.in{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--s2);padding:10px 12px;font-size:16px}
 textarea.in{min-height:110px;font-size:13px}
@@ -238,8 +239,8 @@ function viewToday() {
   <div class="grid">
     <button class="tile" data-act="water"><span class="small">Water</span><span><b>${fmtL(d.water)} / ${fmtL(s.waterMl)} L</b><div class="bar"><i style="width:${Math.min(100, d.water / s.waterMl * 100)}%"></i></div></span></button>
     <button class="tile" data-act="steps"><span class="small">Steps</span><span><b>${d.steps ? d.steps.toLocaleString('en-IN') : '0'}</b> <span class="small">/ ${s.steps.toLocaleString('en-IN')}</span><div class="bar"><i style="width:${Math.min(100, (d.steps || 0) / s.steps * 100)}%"></i></div></span></button>
-    <div class="tile"><span class="small">Protein target</span><span><b>${s.protein} g</b><div class="small">Logging arrives with Food</div></span></div>
-    <div class="tile"><span class="small">Calorie target</span><span><b>${s.kcal.toLocaleString('en-IN')}</b><div class="small">Estimate · edit in More</div></span></div>
+    <a class="tile" href="#food" style="color:inherit;text-decoration:none"><span class="small">Protein</span><span><b>${Math.round(dayFood(d).p)} / ${s.protein} g</b><div class="bar"><i style="width:${Math.min(100, dayFood(d).p / s.protein * 100)}%"></i></div></span></a>
+    <a class="tile" href="#food" style="color:inherit;text-decoration:none"><span class="small">Calories</span><span><b>${Math.round(dayFood(d).kcal).toLocaleString('en-IN')}</b> <span class="small">/ ${s.kcal.toLocaleString('en-IN')}</span><div class="bar"><i style="width:${Math.min(100, dayFood(d).kcal / s.kcal * 100)}%"></i></div></span></a>
   </div>
   <h2>Discipline · ${habitsDone}/${s.habits.length}</h2>
   <div class="chips">${s.habits.map(h => { const on = !!d.habits[h.id], n = streak(h.id); return `<button class="chip" aria-pressed="${on}" data-habit="${esc(h.id)}">${esc(h.label)}${n ? `<span class="n">${n}d</span>` : ''}</button>`; }).join('')}</div>
@@ -255,7 +256,6 @@ function viewSoon(title, lead, items) {
   <h1>${title}</h1><p class="sub">${lead}</p>
   <div class="card" style="margin-top:18px"><div class="small gold">Arriving in the next build</div><ul class="list soon">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
 }
-const viewFood = () => viewSoon('Food', 'South Indian meals in one tap, with meal prep that knows what is in your fridge.', ['Saved meals: egg dosa, idli, chicken rice, curd rice, paneer, soya','Protein, calories, carbs, fat (estimates labelled)','Meal-prep batches and portions left','Inventory, expiry dates, grocery list','Monthly food budget you set']);
 const viewFocus = () => viewSoon('Focus', 'Swap the scroll for something that pays you back.', ['Focus timer and sessions','"I want to scroll" button: 5-minute podcast or lesson instead','Minutes focused vs minutes scrolled','iPhone Shortcut: opening Instagram opens AURA','Money: expenses in ₹ with monthly totals']);
 const viewLearn = () => viewSoon('Learn', 'Python and SQL you run on your phone, and AI one concept at a time.', ['Python that runs on your phone (no data sent)','SQL on treasury-style data: bank statements, GL, recons','AI track: basics → ML → LLMs → agents','Daily lesson ticks "Study AI" automatically','CMA question of the day']);
 
@@ -541,6 +541,163 @@ document.addEventListener('click', e => {
   else if (a === 'skiprest') { clearInterval(restT); $('#rest').hidden = true; }
 });
 
+/* ---------- Food: 20 high-protein dishes, food log, meal prep stock, weekly grocery list, budget. ---------- */
+// Per 100 g: [kcal, protein, carbs, fat]. Sources: USDA FoodData Central; Amul Malai Paneer and Nutrela Soya Chunks labels.
+const ING = {
+  chicken:['Chicken breast (raw)',120,22.5,0,2.6], paneer:['Paneer (full fat)',323,20,4.5,25], soya:['Soya chunks (dry)',354,53.1,33.5,0.8],
+  egg:['Eggs',143,12.6,0.7,9.5], curd:['Curd',61,3.5,4.7,3.3], milk:['Milk',61,3.2,4.8,3.3], rice:['Rice (cooked)',130,2.7,28.2,0.3],
+  atta:['Wheat flour (atta)',340,13.2,72,2.5], bread:['Whole-wheat bread',254,12.3,43,3.5], oats:['Rolled oats',389,16.9,66.3,6.9],
+  oil:['Cooking oil',884,0,0,100], onion:['Onion',40,1.1,9.3,0.1], tomato:['Tomato',18,0.9,3.9,0.2], capsicum:['Capsicum',20,0.9,4.6,0.2], spinach:['Spinach',23,2.9,3.6,0.4]
+};
+// Grams per serving, and a one-line method for your air fryer, rice cooker, induction and mixer.
+const RECIPES = [
+  ['r1','Air-fryer tandoori chicken','Chicken',{chicken:200,curd:40,oil:5},'Marinate in curd, chilli, garam masala and salt for 30 min or more; air-fry at 180°C for 18–20 min, flip halfway.'],
+  ['r2','Home-style chicken curry','Chicken',{chicken:150,onion:60,tomato:60,oil:10,curd:20},'Sauté onion, ginger-garlic, tomato and spices; add chicken and a little water; simmer 15–20 min; stir in whisked curd off the heat.'],
+  ['r3','Chicken egg fried rice','Chicken',{chicken:120,rice:150,egg:50,capsicum:40,onion:30,oil:10},'Use cold rice. Scramble the egg, stir-fry chicken and veg on high heat, add rice, soy sauce and pepper.'],
+  ['r4','Chicken and pepper stir-fry','Chicken',{chicken:150,capsicum:80,onion:40,oil:8},'Slice thin, sear on high heat, add capsicum, onion, garlic, chilli and soy sauce; 6–8 min.'],
+  ['r5','Chicken roti wrap','Chicken',{chicken:120,atta:40,onion:20,tomato:20,curd:30,oil:5},'Fill a roti with spiced cooked chicken, onion, tomato and a curd-mint dip; roll and toast.'],
+  ['r6','Rice-cooker chicken biryani','Chicken',{chicken:150,rice:200,onion:40,curd:30,oil:10},'Brown onion, add curd-marinated chicken, then washed rice, whole spices and water; finish in the rice cooker.'],
+  ['r7','Pepper chicken dry','Chicken',{chicken:150,onion:50,oil:10},'Sauté onion, curry leaves and ginger-garlic; add chicken; roast with crushed pepper until dry.'],
+  ['r8','Grilled chicken salad bowl','Chicken',{chicken:150,tomato:80,onion:30,curd:40,oil:5},'Air-fried chicken over tomato, onion and cucumber; curd, lemon and pepper dressing.'],
+  ['r9','Paneer bhurji','Paneer',{paneer:100,onion:40,tomato:50,capsicum:30,oil:5},'Sauté onion, tomato, capsicum, turmeric and chilli; crumble in paneer; cook 3 min.'],
+  ['r10','Air-fryer paneer tikka','Paneer',{paneer:120,capsicum:60,onion:40,curd:30,oil:3},'Coat paneer and veg in spiced curd; air-fry at 200°C for 10–12 min.'],
+  ['r11','Palak paneer','Paneer',{paneer:100,spinach:150,onion:40,tomato:40,oil:8},'Blanch and blend spinach; cook onion-tomato masala, add the purée and paneer; simmer 5 min.'],
+  ['r12','Paneer kathi roll','Paneer',{paneer:100,atta:40,onion:30,capsicum:30,oil:5},'Pan-toss spiced paneer, onion and capsicum; roll tight in a roti.'],
+  ['r13','Chilli paneer (no batter)','Paneer',{paneer:100,capsicum:60,onion:40,oil:8},'Toss paneer, capsicum and onion on high heat with soy sauce, chilli and garlic.'],
+  ['r14','Soya chunks curry','Soya',{soya:50,onion:50,tomato:60,curd:20,oil:8},'Soak chunks in hot water 10 min and squeeze dry; cook in onion-tomato masala 10 min; finish with curd.'],
+  ['r15','Rice-cooker soya pulao','Soya',{soya:40,rice:180,onion:40,oil:8},'Soak and squeeze chunks, sauté with onion and whole spices, add rice and water; rice cooker.'],
+  ['r16','Soya keema','Soya',{soya:50,onion:40,tomato:50,capsicum:30,oil:8},'Pulse soaked chunks in the mixer; cook with onion, tomato, capsicum and spices for 8–10 min.'],
+  ['r17','Soya and paneer stir-fry','Soya',{soya:30,paneer:60,capsicum:60,onion:30,oil:8},'Sear soaked soya and paneer, add capsicum, onion, soy sauce and pepper.'],
+  ['r18','Egg bhurji with 2 rotis','Eggs',{egg:150,onion:40,tomato:40,oil:5,atta:60},'Scramble 3 eggs with onion, tomato and chilli; serve with 2 rotis.'],
+  ['r19','Masala omelette and toast','Eggs',{egg:150,onion:30,tomato:30,oil:5,bread:60},'3-egg omelette with onion, tomato and chilli; 2 slices of whole-wheat toast.'],
+  ['r20','Overnight protein oats','Breakfast',{oats:50,milk:200,curd:100},'Soak oats in milk overnight; top with curd in the morning. Fruit is extra and not counted.']
+];
+const SIDES = {roti:{n:'Roti',g:{atta:30}}, rice:{n:'Rice, 1 cup',g:{rice:150}}};
+const SLOTS = ['Breakfast','Lunch','Snack','Dinner'];
+function macros(g) { const t = {kcal: 0, p: 0, c: 0, f: 0}; Object.entries(g).forEach(([k, gr]) => { const v = ING[k]; if (!v) return; t.kcal += v[1] * gr / 100; t.p += v[2] * gr / 100; t.c += v[3] * gr / 100; t.f += v[4] * gr / 100; }); return t; }
+const recipe = id => { const r = RECIPES.find(x => x[0] === id); if (r) return {id, n: r[1], cat: r[2], g: r[3], how: r[4], m: macros(r[3])}; const c = (S.settings.customFoods || []).find(x => x.id === id); return c ? {id, n: c.n, cat: 'Yours', g: {}, how: '', m: {kcal: c.kcal, p: c.p, c: 0, f: 0}} : null; };
+const allFoods = () => RECIPES.map(r => recipe(r[0])).concat((S.settings.customFoods || []).map(c => recipe(c.id)));
+function dayFood(d) { const t = {kcal: 0, p: 0}; (d.meals || []).forEach(m => { t.kcal += m.kcal; t.p += m.p; }); return t; }
+const r0 = n => Math.round(n);
+function stockLeft(rid) { return (S.settings.stock || []).filter(s => s.rid === rid && s.left > 0).sort((a, b) => a.date < b.date ? -1 : 1); }
+function groceryList() {
+  const tot = {}; Object.entries(S.settings.week || {}).forEach(([rid, por]) => { const r = recipe(rid); if (!r) return; Object.entries(r.g).forEach(([k, gr]) => tot[k] = (tot[k] || 0) + gr * por); });
+  return Object.entries(tot).map(([k, gr]) => {
+    let q; if (k === 'egg') q = Math.ceil(gr / 50) + ' eggs'; else if (k === 'rice') q = 'about ' + (Math.round(gr / 2.6 / 10) * 10) + ' g raw rice'; else if (k === 'atta') q = r0(gr) + ' g'; else if (k === 'oil') q = r0(gr) + ' ml'; else q = gr >= 1000 ? (Math.round(gr / 100) / 10) + ' kg' : r0(gr) + ' g';
+    return {k, n: ING[k][0].replace(' (cooked)', '').replace(' (raw)', ''), q};
+  }).sort((a, b) => a.n < b.n ? -1 : 1);
+}
+function monthSpend() { const ym = today().slice(0, 7); return (S.settings.spend || []).filter(x => x.date.slice(0, 7) === ym).reduce((a, x) => a + x.amt, 0); }
+const inr = n => '₹' + r0(n).toLocaleString('en-IN');
+
+function viewFood() {
+  const t = today(), d = day(t), s = S.settings, tot = dayFood(d), meals = d.meals || [];
+  const stock = (s.stock || []).filter(x => x.left > 0), week = s.week || {}, gl = groceryList(), spent = monthSpend();
+  const bar = (v, max) => `<div class="bar"><i style="width:${Math.min(100, max ? v / max * 100 : 0)}%"></i></div>`;
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  <h1>Food</h1><p class="sub">20 easy high-protein dishes with chicken, paneer, soya and eggs, plus your own.</p>
+  <div class="grid">
+    <div class="tile"><span class="small">Protein</span><span><b>${r0(tot.p)} / ${s.protein} g</b>${bar(tot.p, s.protein)}</span></div>
+    <div class="tile"><span class="small">Calories (estimate)</span><span><b>${r0(tot.kcal).toLocaleString('en-IN')}</b> <span class="small">/ ${s.kcal.toLocaleString('en-IN')}</span>${bar(tot.kcal, s.kcal)}</span></div>
+  </div>
+  <button class="cta" data-fd="log">Log a meal</button>
+  <h2>Today</h2>
+  <div class="card">${meals.length ? `<ul class="list">${meals.map((m, i) => `<li><span>${esc(m.slot)} · ${esc(m.name)}${m.por !== 1 ? ' ×' + m.por : ''}${m.extra ? ' <span class="small">' + esc(m.extra) + '</span>' : ''}</span><span class="small">${r0(m.p)} g · ${r0(m.kcal)} <button class="btn" style="margin-left:6px" data-fd="delmeal" data-i="${i}" aria-label="Remove ${esc(m.name)}">Delete</button></span></li>`).join('')}</ul>` : '<p class="small" style="margin:0">Nothing logged yet. A dish takes two taps.</p>'}</div>
+  <h2>Meal prep</h2>
+  <div class="card">${stock.length ? `<ul class="list">${stock.map(x => { const age = daysBetween(x.date, t), r = recipe(x.rid); return `<li><span>${esc(r ? r.n : '?')}<br><span class="small ${age >= 3 ? 'red' : ''}">Cooked ${age === 0 ? 'today' : age + ' day' + (age === 1 ? '' : 's') + ' ago'}${age >= 3 ? ' · eat today or bin it' : ''}</span></span><span>${x.left} left <button class="btn" style="margin-left:6px" data-fd="delstock" data-id="${esc(x.id)}" aria-label="Remove batch">Clear</button></span></li>`; }).join('')}</ul>` : '<p class="small" style="margin:0">Cook once, eat for days. Logging a dish takes a portion from its batch.</p>'}
+  <button class="ghost" data-fd="cook">Cook a batch</button><p class="small" style="margin:8px 0 0">Keep cooked chicken, paneer and soya in the fridge for up to 3 days; freeze portions you won't eat by then.</p></div>
+  <h2>This week's plan and grocery list</h2>
+  <div class="card">${Object.keys(week).length ? `<ul class="list">${Object.entries(week).map(([rid, n]) => `<li><span>${esc((recipe(rid) || {}).n || '?')}</span><span><button class="btn" data-fd="wk" data-id="${esc(rid)}" data-d="-1" aria-label="One fewer">−</button> <b style="display:inline-block;min-width:22px;text-align:center">${n}</b> <button class="btn" data-fd="wk" data-id="${esc(rid)}" data-d="1" aria-label="One more">+</button></span></li>`).join('')}</ul>
+    <div class="small gold" style="margin-top:12px">Buy</div><ul class="list">${gl.map(x => `<li><span>${esc(x.n)}</span><span>${esc(x.q)}</span></li>`).join('')}</ul><button class="ghost" data-fd="copylist">Copy grocery list</button>` : '<p class="small" style="margin:0">Pick the dishes and portions for the week and AURA adds up what to buy. Spices, salt and sauces aren\'t listed.</p>'}
+  <button class="ghost" data-fd="plan">Choose dishes</button>${Object.keys(week).length ? '<button class="ghost" data-fd="clearweek">Clear the week</button>' : ''}</div>
+  <h2>Budget · ${esc(new Date(t + 'T12:00:00').toLocaleDateString('en-IN', {month: 'long'}))}</h2>
+  <div class="card"><div class="row"><span class="big" style="font-size:30px">${inr(spent)}</span><span class="small">${s.foodBudget ? 'of ' + inr(s.foodBudget) + (spent > s.foodBudget ? ' · over by ' + inr(spent - s.foodBudget) : ' · ' + inr(s.foodBudget - spent) + ' left') : 'Set a monthly budget'}</span></div>
+  ${s.foodBudget ? bar(spent, s.foodBudget) : ''}<button class="ghost" data-fd="spend">Add grocery spend</button><button class="ghost" data-fd="budget">${s.foodBudget ? 'Change budget' : 'Set monthly budget'}</button></div>
+  <h2>Recipes</h2>
+  <div class="card"><ul class="list">${allFoods().map(r => `<li><button class="tap" style="text-align:left;padding:0;width:auto" data-fd="recipe" data-id="${esc(r.id)}"><span>${esc(r.n)}</span><br><span class="small">${esc(r.cat)}</span></button><span class="small" style="white-space:nowrap">${r0(r.m.p)} g · ${r0(r.m.kcal)} kcal</span></li>`).join('')}</ul>
+  <button class="ghost" data-fd="custom">Add your own food</button>
+  <p class="small" style="margin:8px 0 0">Per serving, estimated from ingredients (USDA FoodData Central; Amul paneer and Nutrela soya labels). Extra oil and bigger portions change it.</p></div>`;
+}
+
+function sheetLogMeal(pre) {
+  const foods = allFoods(), hr = new Date().getHours(), slot = hr < 11 ? 'Breakfast' : hr < 16 ? 'Lunch' : hr < 19 ? 'Snack' : 'Dinner';
+  openSheet(`<h3>Log a meal</h3><div class="q">${seg('slot', SLOTS, slot)}</div>
+    <input class="in q" id="lm-q" placeholder="Search dishes" autocomplete="off"><div class="seg q" id="lm-list" data-seg="dish" style="max-height:34vh;overflow:auto;flex-direction:column"></div>
+    <div class="q"><p>Portion</p>${seg('por', ['0.5', '1', '1.5', '2'], '1')}</div>
+    <div class="two q"><div><label class="f" for="lm-roti" style="margin-top:0">Extra rotis</label><input class="in" id="lm-roti" type="number" inputmode="numeric" min="0" max="10" value="0"></div><div><label class="f" for="lm-rice" style="margin-top:0">Extra rice (cups)</label><input class="in" id="lm-rice" type="number" inputmode="decimal" step="0.5" min="0" max="5" value="0"></div></div>
+    <p class="small gold" id="lm-est"></p><p class="small" id="lm-stock"></p><p class="small red" id="lm-err" hidden></p><button class="cta" id="lm-go">Save</button>`, p => {
+    const draw = () => { const q = p.querySelector('#lm-q').value.trim().toLowerCase(), cur = segVal(p, 'dish') || pre; p.querySelector('#lm-list').innerHTML = foods.filter(f => !q || f.n.toLowerCase().includes(q)).map(f => `<button type="button" aria-pressed="${f.id === cur}" data-v="${esc(f.id)}" style="text-align:left;flex:0 0 auto">${esc(f.n)} <span class="small">${r0(f.m.p)} g</span></button>`).join(''); };
+    const calc = () => {
+      const r = recipe(segVal(p, 'dish')), por = Number(segVal(p, 'por') || 1), ro = Math.max(0, Number(p.querySelector('#lm-roti').value) || 0), ri = Math.max(0, Number(p.querySelector('#lm-rice').value) || 0);
+      if (!r) { p.querySelector('#lm-est').textContent = ''; p.querySelector('#lm-stock').textContent = ''; return null; }
+      const ex = macros({atta: 30 * ro, rice: 150 * ri}), m = {kcal: r.m.kcal * por + ex.kcal, p: r.m.p * por + ex.p};
+      p.querySelector('#lm-est').textContent = `≈ ${r0(m.p)} g protein · ${r0(m.kcal)} kcal (estimate)`;
+      const st = stockLeft(r.id); p.querySelector('#lm-stock').textContent = st.length ? `Takes ${por <= 1 ? 1 : Math.ceil(por)} portion from your batch (${st.reduce((a, x) => a + x.left, 0)} left).` : '';
+      return {r, por, ro, ri, m};
+    };
+    draw(); wireSegs(p); calc();
+    p.querySelector('#lm-q').addEventListener('input', () => { draw(); calc(); });
+    p.addEventListener('click', () => setTimeout(calc, 0)); p.querySelectorAll('#lm-roti,#lm-rice').forEach(x => x.addEventListener('input', calc));
+    p.querySelector('#lm-go').addEventListener('click', () => {
+      const v = calc(); if (!v) { const e = p.querySelector('#lm-err'); e.textContent = 'Pick a dish first.'; e.hidden = false; return; }
+      const d = day(today()), extra = [v.ro ? v.ro + ' roti' + (v.ro > 1 ? 's' : '') : '', v.ri ? v.ri + ' cup rice' : ''].filter(Boolean).join(' + ');
+      (d.meals || (d.meals = [])).push({slot: segVal(p, 'slot') || slot, rid: v.r.id, name: v.r.n, por: v.por, extra: extra ? '+ ' + extra : '', kcal: v.m.kcal, p: v.m.p});
+      const st = stockLeft(v.r.id); let need = v.por <= 1 ? 1 : Math.ceil(v.por);
+      for (const b of st) { const take = Math.min(b.left, need); b.left -= take; need -= take; if (!need) break; }
+      if (st.length) saveSettings();
+      saveDay(today()); closeSheet(); render(); toast('Meal saved');
+    });
+  });
+  if (pre) setTimeout(() => { const b = $('#lm-list [data-v="' + pre + '"]'); if (b) b.scrollIntoView({block: 'nearest'}); }, 50);
+}
+function sheetPickDish(title, cta, onPick, withNum) {
+  openSheet(`<h3>${title}</h3><div class="seg q" data-seg="dish" style="max-height:40vh;overflow:auto;flex-direction:column">${allFoods().map(f => `<button type="button" aria-pressed="false" data-v="${esc(f.id)}" style="text-align:left;flex:0 0 auto">${esc(f.n)}</button>`).join('')}</div>
+    ${withNum ? `<label class="f" for="pd-n">${withNum}</label><input class="in" id="pd-n" type="number" inputmode="numeric" value="4" min="1" max="30">` : ''}<p class="small red" id="pd-err" hidden></p><button class="cta" id="pd-go">${cta}</button>`, p => {
+    wireSegs(p);
+    p.querySelector('#pd-go').addEventListener('click', () => { const id = segVal(p, 'dish'), n = withNum ? Math.round(Number(p.querySelector('#pd-n').value)) : 1, e = p.querySelector('#pd-err');
+      if (!id || !(n >= 1 && n <= 30)) { e.textContent = 'Pick a dish' + (withNum ? ' and 1–30 portions.' : '.'); e.hidden = false; return; } onPick(id, n); closeSheet(); render(); });
+  });
+}
+function sheetRecipe(id) {
+  const r = recipe(id); if (!r) return;
+  openSheet(`<h3>${esc(r.n)}</h3><p class="small">${esc(r.cat)} · per serving ≈ ${r0(r.m.p)} g protein · ${r0(r.m.kcal)} kcal · ${r0(r.m.c)} g carbs · ${r0(r.m.f)} g fat</p>
+    ${Object.keys(r.g).length ? `<ul class="list">${Object.entries(r.g).map(([k, g]) => `<li><span>${esc(ING[k][0])}</span><span>${k === 'egg' ? Math.round(g / 50) + ' (' + g + ' g)' : g + ' g'}</span></li>`).join('')}</ul>` : ''}
+    ${r.how ? `<p style="margin:14px 0 0">${esc(r.how)}</p>` : ''}<button class="cta" id="rc-log">Log this</button>`, p => {
+    p.querySelector('#rc-log').addEventListener('click', () => { closeSheet(); sheetLogMeal(id); });
+  });
+}
+function sheetCustomFood() {
+  openSheet(`<h3>Add your own food</h3><label class="f" for="cf-n">Name</label><input class="in" id="cf-n" placeholder="Protein shake, 1 scoop">
+    <div class="two"><div><label class="f" for="cf-p">Protein per serving (g)</label><input class="in" id="cf-p" type="number" inputmode="decimal"></div><div><label class="f" for="cf-k">Calories per serving</label><input class="in" id="cf-k" type="number" inputmode="numeric"></div></div>
+    <p class="small">Copy these from the pack label.</p><p class="small red" id="cf-err" hidden></p><button class="cta" id="cf-go">Save</button>`, p => {
+    p.querySelector('#cf-go').addEventListener('click', () => { const n = p.querySelector('#cf-n').value.trim(), pr = Number(p.querySelector('#cf-p').value), k = Number(p.querySelector('#cf-k').value), e = p.querySelector('#cf-err');
+      if (!n || !(pr >= 0 && pr <= 200) || !(k > 0 && k <= 3000)) { e.textContent = 'Enter a name, protein (0–200 g) and calories (1–3,000).'; e.hidden = false; return; }
+      (S.settings.customFoods || (S.settings.customFoods = [])).push({id: 'f_' + Date.now().toString(36), n, p: pr, kcal: k}); saveSettings(); closeSheet(); render(); toast('Food added'); });
+  });
+}
+function sheetMoney(title, label, onSave) {
+  openSheet(`<h3>${title}</h3><label class="f" for="mn">${label}</label><input class="in" id="mn" type="number" inputmode="numeric" placeholder="0" autofocus>
+    <p class="small red" id="mn-err" hidden></p><button class="cta" id="mn-go">Save</button>`, p => {
+    p.querySelector('#mn-go').addEventListener('click', () => { const n = Number(p.querySelector('#mn').value); if (!(n > 0 && n <= 1000000)) { const e = p.querySelector('#mn-err'); e.textContent = 'Enter an amount in rupees.'; e.hidden = false; return; } onSave(n); closeSheet(); render(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fd]'); if (!b) return;
+  const t = today(), d = day(t), a = b.dataset.fd, s = S.settings;
+  if (a === 'log') sheetLogMeal();
+  else if (a === 'delmeal') { d.meals.splice(Number(b.dataset.i), 1); saveDay(t); render(); }
+  else if (a === 'cook') sheetPickDish('Cook a batch', 'Save batch', (rid, n) => { (s.stock || (s.stock = [])).push({id: 'b_' + Date.now().toString(36), rid, por: n, left: n, date: today()}); saveSettings(); toast('Batch saved'); }, 'Portions cooked');
+  else if (a === 'delstock') { s.stock = (s.stock || []).filter(x => x.id !== b.dataset.id); saveSettings(); render(); }
+  else if (a === 'plan') sheetPickDish('Add to this week', 'Add', (rid, n) => { s.week = s.week || {}; s.week[rid] = (s.week[rid] || 0) + n; saveSettings(); }, 'Portions this week');
+  else if (a === 'wk') { const id = b.dataset.id; s.week[id] = (s.week[id] || 0) + Number(b.dataset.d); if (s.week[id] <= 0) delete s.week[id]; saveSettings(); render(); }
+  else if (a === 'clearweek') { s.week = {}; saveSettings(); render(); }
+  else if (a === 'copylist') { const txt = 'Groceries\n' + groceryList().map(x => '- ' + x.n + ': ' + x.q).join('\n'); navigator.clipboard.writeText(txt).then(() => toast('List copied. Paste it in Notes or WhatsApp.'), () => toast('Copy is blocked here')); }
+  else if (a === 'spend') sheetMoney('Add grocery spend', 'Amount (₹)', n => { (s.spend || (s.spend = [])).push({date: today(), amt: Math.round(n)}); saveSettings(); toast('Spend added'); });
+  else if (a === 'budget') sheetMoney('Monthly food budget', 'Budget (₹ per month)', n => { s.foodBudget = Math.round(n); saveSettings(); });
+  else if (a === 'recipe') sheetRecipe(b.dataset.id);
+  else if (a === 'custom') sheetCustomFood();
+});
+
 function render() {
   if (needsSetup() && tab() !== 'more') { $('#view').innerHTML = viewSetup(); renderTabs(); return; }
   const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, learn: viewLearn, more: viewMore}[tab()];
@@ -730,7 +887,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 /* ---------- start ---------- */
 Local.load(); render(); askPersist();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__aura = {S, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+window.__aura = {S, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
 }
 </script>
 </body>
