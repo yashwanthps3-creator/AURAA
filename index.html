@@ -92,6 +92,7 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;st
 .sets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.setc{min-height:36px;padding:4px 10px;border-radius:10px;background:var(--goldsoft);border:1px solid var(--gold);color:var(--gold);font-size:13px}
 .logrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}.logrow .in{min-height:44px}
 .sbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:70px;align-items:end;margin-top:14px}.sb{height:100%;display:flex;align-items:flex-end;background:var(--s2);border-radius:4px;overflow:hidden}.sb i{display:block;width:100%;background:var(--gold);border-radius:4px}
+.fbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:120px}.fb{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut)}.fbp{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.fbp i{display:block;width:40%;border-radius:3px;min-height:2px}.fbp .g{background:var(--gold)}.fbp .r{background:var(--red)}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.panel{animation:none}.bar i{transition:none}}
 </style>
@@ -242,6 +243,7 @@ function viewToday() {
     <a class="tile" href="#food" style="color:inherit;text-decoration:none"><span class="small">Protein</span><span><b>${Math.round(dayFood(d).p)} / ${s.protein} g</b><div class="bar"><i style="width:${Math.min(100, dayFood(d).p / s.protein * 100)}%"></i></div></span></a>
     <a class="tile" href="#food" style="color:inherit;text-decoration:none"><span class="small">Calories</span><span><b>${Math.round(dayFood(d).kcal).toLocaleString('en-IN')}</b> <span class="small">/ ${s.kcal.toLocaleString('en-IN')}</span><div class="bar"><i style="width:${Math.min(100, dayFood(d).kcal / s.kcal * 100)}%"></i></div></span></a>
   </div>
+  <button class="ghost" data-mo="paste">Paste steps from Health</button>
   <h2>Discipline · ${habitsDone}/${s.habits.length}</h2>
   <div class="chips">${s.habits.map(h => { const on = !!d.habits[h.id], n = streak(h.id); return `<button class="chip" aria-pressed="${on}" data-habit="${esc(h.id)}">${esc(h.label)}${n ? `<span class="n">${n}d</span>` : ''}</button>`; }).join('')}</div>
   <h2>Focus goal</h2>
@@ -256,13 +258,16 @@ function viewSoon(title, lead, items) {
   <h1>${title}</h1><p class="sub">${lead}</p>
   <div class="card" style="margin-top:18px"><div class="small gold">Arriving in the next build</div><ul class="list soon">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
 }
-const viewFocus = () => viewSoon('Focus', 'Swap the scroll for something that pays you back.', ['Focus timer and sessions','"I want to scroll" button: 5-minute podcast or lesson instead','Minutes focused vs minutes scrolled','iPhone Shortcut: opening Instagram opens AURA','Money: expenses in ₹ with monthly totals']);
 const viewLearn = () => viewSoon('Learn', 'Python and SQL you run on your phone, and AI one concept at a time.', ['Python that runs on your phone (no data sent)','SQL on treasury-style data: bank statements, GL, recons','AI track: basics → ML → LLMs → agents','Daily lesson ticks "Study AI" automatically','CMA question of the day']);
 
 function viewMore() {
   const s = S.settings, w = weights().slice(-30).reverse();
   return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
-  <h1>More</h1><p class="sub">Weight history, goals, targets and your data.</p>
+  <h1>More</h1><p class="sub">Weekly report, money, jobs and settings.</p>
+  ${sectionReport()}${sectionMoney()}${sectionJobs()}
+  <h2>Apple Health steps</h2>
+  <div class="card"><ol class="small" style="margin:0;padding-left:18px;color:var(--ink);line-height:1.7"><li>Shortcuts app → <b>+</b> → name it <i>AURA steps</i>.</li><li>Add <i>Find Health Samples</i>: Type is Steps, Start Date is Today.</li><li>Add <i>Calculate Statistics</i>: Sum of Health Samples.</li><li>Add <i>Text</i>: <code>AURA steps=</code> then the Sum.</li><li>Add <i>Copy to Clipboard</i>.</li></ol>
+  <p class="small" style="margin:10px 0 0">Run it (or add it to your Home Screen), then tap <b>Paste steps from Health</b> on Today. AURA only reads the clipboard when you tap.</p></div>
   <h2>Weight log</h2>
   <div class="card">${w.length ? `<ul class="list">${w.map(p => `<li><span>${esc(fmtDate(p.date))}</span><span>${fmtKg(p.w)} kg <button class="btn" style="margin-left:8px" data-delw="${esc(p.date)}" aria-label="Delete weight for ${esc(p.date)}">Delete</button></span></li>`).join('')}</ul>` : '<p class="small" style="margin:0">No weigh-ins yet. Start weight is ' + s.startWeight + ' kg.</p>'}
   <button class="ghost" data-act="weight">Log a weight</button></div>
@@ -587,7 +592,7 @@ function groceryList() {
     return {k, n: ING[k][0].replace(' (cooked)', '').replace(' (raw)', ''), q};
   }).sort((a, b) => a.n < b.n ? -1 : 1);
 }
-function monthSpend() { const ym = today().slice(0, 7); return (S.settings.spend || []).filter(x => x.date.slice(0, 7) === ym).reduce((a, x) => a + x.amt, 0); }
+function monthSpend() { return expMonth(monthKey()).filter(x => x.cat === 'Groceries').reduce((a, x) => a + x.amt, 0); }
 const inr = n => '₹' + r0(n).toLocaleString('en-IN');
 
 function viewFood() {
@@ -692,16 +697,202 @@ document.addEventListener('click', e => {
   else if (a === 'wk') { const id = b.dataset.id; s.week[id] = (s.week[id] || 0) + Number(b.dataset.d); if (s.week[id] <= 0) delete s.week[id]; saveSettings(); render(); }
   else if (a === 'clearweek') { s.week = {}; saveSettings(); render(); }
   else if (a === 'copylist') { const txt = 'Groceries\n' + groceryList().map(x => '- ' + x.n + ': ' + x.q).join('\n'); navigator.clipboard.writeText(txt).then(() => toast('List copied. Paste it in Notes or WhatsApp.'), () => toast('Copy is blocked here')); }
-  else if (a === 'spend') sheetMoney('Add grocery spend', 'Amount (₹)', n => { (s.spend || (s.spend = [])).push({date: today(), amt: Math.round(n)}); saveSettings(); toast('Spend added'); });
+  else if (a === 'spend') sheetMoney('Add grocery spend', 'Amount (₹)', n => { (s.exp || (s.exp = [])).push({id: 'e' + Date.now().toString(36), date: today(), amt: Math.round(n), cat: 'Groceries', note: ''}); saveSettings(); toast('Spend added'); });
   else if (a === 'budget') sheetMoney('Monthly food budget', 'Budget (₹ per month)', n => { s.foodBudget = Math.round(n); saveSettings(); });
   else if (a === 'recipe') sheetRecipe(b.dataset.id);
   else if (a === 'custom') sheetCustomFood();
 });
 
+/* ---------- Focus: timer, scroll-urge swap, focused vs scrolled. ---------- */
+const PODCASTS_DEFAULT = ['Lex Fridman Podcast', 'Hard Fork', 'Practical AI', 'Planet Money', 'Odd Lots'];
+const podLink = q => (S.settings.podApp === 'apple' ? 'https://podcasts.apple.com/search?term=' : 'https://open.spotify.com/search/') + encodeURIComponent(q);
+const focusMins = d => (d.focus || []).reduce((a, x) => a + x.mins, 0);
+const scrollMins = d => d.scrolled || 0;
+let focusT = null;
+function settleFocus() { // close a finished session even if the app was closed meanwhile
+  const d = day(today()), run = S.settings.focusRun;
+  if (run && Date.now() >= run.end) { const dd = day(run.date || today()); (dd.focus || (dd.focus = [])).push({mins: run.mins, label: run.label, at: new Date(run.end).toISOString()}); autoWork(dd); delete S.settings.focusRun; saveSettings(); saveDay(dd.date); toast('Focus session done: ' + run.mins + ' min'); return true; }
+  return false;
+}
+function autoWork(d) { if (focusMins(d) >= (S.settings.focusGoal || 90)) d.habits.work = true; }
+function tickFocus() {
+  clearInterval(focusT); const el = $('#ft'); if (!el) return;
+  const run = S.settings.focusRun; if (!run) return;
+  const draw = () => { const left = Math.max(0, Math.round((run.end - Date.now()) / 1000)); const e = $('#ft'); if (!e) { clearInterval(focusT); return; } e.textContent = Math.floor(left / 60) + ':' + pad(left % 60); if (!left) { clearInterval(focusT); if (settleFocus()) render(); } };
+  draw(); focusT = setInterval(draw, 1000);
+}
+function viewFocus() {
+  settleFocus();
+  const t = today(), d = day(t), s = S.settings, run = s.focusRun, goal = s.focusGoal || 90, fm = focusMins(d), sm = scrollMins(d);
+  const days7 = Array.from({length: 7}, (_, i) => { const k = addDays(t, i - 6), x = S.days[k] || {}; return {k, f: focusMins(x), s: scrollMins(x), u: x.urges || 0}; });
+  const max = Math.max(60, ...days7.map(x => Math.max(x.f, x.s)));
+  const urges7 = days7.reduce((a, x) => a + x.u, 0), pods = s.podcasts || PODCASTS_DEFAULT;
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  <h1>Focus</h1><p class="sub">${d.checkin && d.checkin.focus ? 'Today: ' + esc(d.checkin.focus) : 'Swap the scroll for something that pays you back.'}</p>
+  <div class="card" style="margin-top:14px;text-align:center">
+    ${run ? `<div class="small gold">${esc(run.label || 'Focus')} · until ${new Date(run.end).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}</div><div id="ft" class="big" style="font-size:64px;margin:14px 0;font-variant-numeric:tabular-nums">--:--</div>
+      <button class="ghost" data-fc="stop">End early</button>`
+    : `<div class="small">Focus session</div><div class="seg q" data-seg="fm">${[25, 50, 90].map(n => `<button type="button" aria-pressed="${n === (s.focusLen || 50)}" data-v="${n}">${n} min</button>`).join('')}</div>
+      <input class="in q" id="f-label" placeholder="What are you working on?" value="${esc(d.checkin && d.checkin.focus ? d.checkin.focus : '')}">
+      <button class="cta" data-fc="start">Start focus</button><p class="small" style="margin:8px 0 0">Put the phone face down. It keeps time even if you close AURA.</p>`}
+  </div>
+  <div class="grid">
+    <div class="tile"><span class="small">Focused today</span><span><b>${fm} min</b><div class="bar"><i style="width:${Math.min(100, fm / goal * 100)}%"></i></div><div class="small">Goal ${goal} min ticks Focused work</div></span></div>
+    <div class="tile"><span class="small">Scrolled today</span><span><b>${sm} min</b><div class="small">${d.urges || 0} urge${(d.urges || 0) === 1 ? '' : 's'} caught</div></span></div>
+  </div>
+  <button class="cta" style="background:var(--s2);color:var(--gold);border:1px solid var(--gold)" data-fc="urge">I want to scroll</button>
+  <button class="ghost" data-fc="scrolled">I scrolled anyway: log minutes</button>
+  <h2>Last 7 days</h2>
+  <div class="card"><div class="fbars">${days7.map(x => `<div class="fb"><div class="fbp"><i class="g" style="height:${x.f / max * 100}%"></i><i class="r" style="height:${x.s / max * 100}%"></i></div><span>${esc(WD[new Date(x.k + 'T12:00:00').getDay()].slice(0, 2))}</span></div>`).join('')}</div>
+  <p class="small" style="margin:10px 0 0"><span class="gold">■</span> focused <span class="red">■</span> scrolled · ${urges7} urge${urges7 === 1 ? "" : "s"} caught this week. Scroll minutes come from what you log, or copy them from Settings → Screen Time.</p></div>
+  <h2>Podcasts</h2>
+  <div class="card"><ul class="list">${pods.map((q, i) => `<li><a href="${esc(podLink(q))}" style="color:var(--ink)">${esc(q)}</a><button class="btn" data-fc="delpod" data-i="${i}" aria-label="Remove ${esc(q)}">Remove</button></li>`).join('')}</ul>
+  <div class="two q"><input class="in" id="pod-new" placeholder="Add a podcast name"><button class="btn gold" data-fc="addpod">Add</button></div>
+  <div class="row" style="margin-top:12px"><span class="small">Open in</span><div class="seg" style="flex:0 0 auto">${[['spotify', 'Spotify'], ['apple', 'Apple Podcasts']].map(([k, n]) => `<button type="button" aria-pressed="${(s.podApp || 'spotify') === k}" data-fc="podapp" data-v="${k}">${n}</button>`).join('')}</div></div>
+  <p class="small" style="margin:8px 0 0">Tapping a name searches it in your podcast app. AURA doesn't play audio itself.</p></div>
+  <h2>Make Instagram harder to open</h2>
+  <div class="card"><ol class="small" style="margin:0;padding-left:18px;color:var(--ink);line-height:1.7">
+    <li><b>Hard limit:</b> Settings → Screen Time → App Limits → Add Limit → Social → 30 min a day. This is the only real block on iPhone.</li>
+    <li><b>Nudge:</b> Shortcuts app → Automation → New → App → choose Instagram and YouTube → Is Opened → Run Immediately → add action <i>Show Notification</i> with text “Open AURA → I want to scroll”.</li>
+    <li>Then tap <b>I want to scroll</b> here first. It logs the urge and offers a swap.</li></ol>
+  <p class="small" style="margin:10px 0 0">A Shortcut can't open the Home Screen AURA directly (it would open Safari, which keeps separate data), so it reminds you instead.</p></div>
+  <h2>Settings</h2>
+  <div class="card"><div class="row"><span>Daily focus goal</span><div class="seg" style="flex:0 0 auto">${[60, 90, 120, 180].map(n => `<button type="button" aria-pressed="${goal === n}" data-fc="goal" data-v="${n}" style="min-width:52px">${n}</button>`).join('')}</div></div></div>`;
+}
+function sheetUrge() {
+  const pods = S.settings.podcasts || PODCASTS_DEFAULT, pick = pods[Math.floor(Math.random() * pods.length)];
+  openSheet(`<h3>Swap it</h3><p class="small">Urge logged. Pick one for the next 5 minutes, then decide again.</p>
+    <a class="cta" style="display:flex;align-items:center;justify-content:center;text-decoration:none" href="${esc(podLink(pick))}">Listen: ${esc(pick)}</a>
+    <a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)" href="#train" data-close>2-minute mobility</a>
+    <a class="ghost" style="display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)" href="#learn" data-close>One 5-minute lesson</a>
+    <button class="ghost" id="br">Breathe for 1 minute</button><p class="big" id="br-t" style="text-align:center;font-size:28px;margin:12px 0 0" aria-live="polite"></p>`, p => {
+    p.querySelector('#br').addEventListener('click', () => { const steps = ['Breathe in', 'Hold', 'Breathe out', 'Hold']; let i = 0; const end = Date.now() + 60000, el = p.querySelector('#br-t');
+      const go = () => { if (Date.now() >= end || $('#sheet').hidden) { el.textContent = 'Done. Still want to scroll?'; return; } el.textContent = steps[i++ % 4] + ' · 4'; setTimeout(go, 4000); }; go(); });
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-fc]'); if (!b) return;
+  const t = today(), d = day(t), s = S.settings, a = b.dataset.fc;
+  if (a === 'start') { const mins = Number(segVal(document, 'fm') || s.focusLen || 50); s.focusLen = mins; s.focusRun = {date: t, start: Date.now(), end: Date.now() + mins * 60000, mins, label: ($('#f-label').value || '').trim().slice(0, 80)}; saveSettings(); render(); }
+  else if (a === 'stop') { const run = s.focusRun, done = Math.floor((Date.now() - run.start) / 60000); if (done >= 5) { (d.focus || (d.focus = [])).push({mins: done, label: run.label, at: new Date().toISOString()}); autoWork(d); saveDay(t); toast(done + ' min logged'); } else toast('Under 5 min, not logged'); delete s.focusRun; saveSettings(); render(); }
+  else if (a === 'urge') { d.urges = (d.urges || 0) + 1; saveDay(t); render(); sheetUrge(); }
+  else if (a === 'scrolled') sheetNumber('Scrolled minutes', 'Minutes to add for today', '', 1, 600, 1, n => { d.scrolled = (d.scrolled || 0) + Math.round(n); saveDay(t); });
+  else if (a === 'addpod') { const v = ($('#pod-new').value || '').trim(); if (!v) return; s.podcasts = (s.podcasts || PODCASTS_DEFAULT.slice()).concat(v.slice(0, 60)); saveSettings(); render(); }
+  else if (a === 'delpod') { s.podcasts = (s.podcasts || PODCASTS_DEFAULT.slice()); s.podcasts.splice(Number(b.dataset.i), 1); saveSettings(); render(); }
+  else if (a === 'podapp') { s.podApp = b.dataset.v; saveSettings(); render(); }
+  else if (a === 'goal') { s.focusGoal = Number(b.dataset.v); saveSettings(); render(); }
+});
+document.addEventListener('click', e => { const g = e.target.closest('[data-seg="fm"] button'); if (g) g.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === g)); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.settings.focusRun && settleFocus()) render(); });
+
+/* ---------- Money, Jobs, weekly report, Health paste. All on the phone. ---------- */
+const CATS = ['Groceries', 'Eating out', 'Transport', 'Bills', 'Shopping', 'Health', 'Family', 'Fun', 'Other'];
+const JOB_ST = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
+const monthKey = (off = 0) => { const d = new Date(today() + 'T12:00:00'); d.setMonth(d.getMonth() + off); return dstr(d).slice(0, 7); };
+const expMonth = ym => (S.settings.exp || []).filter(x => x.date.slice(0, 7) === ym);
+function migrateSpend() { const s = S.settings; if (s.spend && s.spend.length) { s.exp = (s.exp || []).concat(s.spend.map((x, i) => ({id: 'm' + i + x.date, date: x.date, amt: x.amt, cat: 'Groceries', note: ''}))); delete s.spend; saveSettings(); } }
+function sectionMoney() {
+  const cur = expMonth(monthKey()), prev = expMonth(monthKey(-1)), tot = cur.reduce((a, x) => a + x.amt, 0), ptot = prev.reduce((a, x) => a + x.amt, 0);
+  const by = CATS.map(c => [c, cur.filter(x => x.cat === c).reduce((a, x) => a + x.amt, 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  const recent = cur.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 8);
+  return `<h2>Money · ${esc(new Date(today() + 'T12:00:00').toLocaleDateString('en-IN', {month: 'long'}))}</h2>
+  <div class="card"><div class="row"><span class="big" style="font-size:34px">${inr(tot)}</span><span class="small">${ptot ? 'Last month ' + inr(ptot) : ''}</span></div>
+  ${by.length ? `<div style="margin-top:12px">${by.map(([c, v]) => `<div class="row small" style="margin-top:8px"><span style="color:var(--ink)">${esc(c)}</span><span>${inr(v)}</span></div><div class="bar"><i style="width:${v / tot * 100}%"></i></div>`).join('')}</div>` : '<p class="small">Log what you spend in under 5 seconds.</p>'}
+  ${recent.length ? `<ul class="list" style="margin-top:10px">${recent.map(x => `<li><span>${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}<br><span class="small">${esc(fmtDate(x.date))}</span></span><span>${inr(x.amt)} <button class="btn" style="margin-left:6px" data-mo="delexp" data-id="${esc(x.id)}" aria-label="Delete expense">Delete</button></span></li>`).join('')}</ul>` : ''}
+  <button class="cta" data-mo="exp">Add expense</button></div>`;
+}
+function sectionJobs() {
+  const jobs = S.settings.jobs || [], cnt = JOB_ST.map(st => [st, jobs.filter(j => j.status === st).length]);
+  const wk = jobs.filter(j => j.applied && daysBetween(j.applied, today()) < 7).length;
+  const order = j => ({Interview: 0, Offer: 1, Applied: 2, Saved: 3, Rejected: 4})[j.status];
+  return `<h2>Jobs</h2>
+  <div class="card"><div class="chips">${cnt.map(([st, n]) => `<span class="chip" style="min-height:36px">${st} <span class="n">${n}</span></span>`).join('')}</div>
+  <p class="small" style="margin:10px 0 0">${wk} application${wk === 1 ? '' : 's'} in the last 7 days.</p>
+  ${jobs.length ? `<ul class="list">${jobs.slice().sort((a, b) => order(a) - order(b) || (a.date < b.date ? 1 : -1)).map(j => `<li><button class="tap" style="text-align:left;padding:0;width:auto" data-mo="job" data-id="${esc(j.id)}"><span>${esc(j.co)} · ${esc(j.role)}</span><br><span class="small">${esc(j.status)}${j.next ? ' · next: ' + esc(j.next) : ''}</span></button><span class="small">${esc(fmtDate(j.date))}</span></li>`).join('')}</ul>` : ''}
+  <button class="ghost" data-mo="addjob">Add a job</button><p class="small" style="margin:8px 0 0">Your daily shortlist still arrives as a notification; add the ones you apply to here.</p></div>`;
+}
+function weekReport() {
+  const t = today(), ks = Array.from({length: 7}, (_, i) => addDays(t, i - 6)), ds = ks.map(k => S.days[k]).filter(Boolean);
+  const ws = weights().filter(p => daysBetween(p.date, t) <= 7), wch = ws.length >= 2 ? ws[ws.length - 1].w - ws[0].w : null;
+  const pDays = ds.filter(d => (d.meals || []).length), avgP = pDays.length ? pDays.reduce((a, d) => a + dayFood(d).p, 0) / pDays.length : null;
+  const sl = ds.map(d => d.sleep ? sleepHours(d.sleep) : null).filter(x => x != null), avgS = sl.length ? sl.reduce((a, b) => a + b) / sl.length : null;
+  const hs = S.settings.habits, hDone = ds.reduce((a, d) => a + hs.filter(h => d.habits && d.habits[h.id]).length, 0);
+  const wo = ds.filter(d => d.workout && d.workout.end).length, kcalAct = ds.reduce((a, d) => a + (d.acts || []).reduce((b, x) => b + x.kcal, 0), 0);
+  const foc = ds.reduce((a, d) => a + focusMins(d), 0), scr = ds.reduce((a, d) => a + scrollMins(d), 0), urg = ds.reduce((a, d) => a + (d.urges || 0), 0);
+  const spent = (S.settings.exp || []).filter(x => ks.includes(x.date)).reduce((a, x) => a + x.amt, 0);
+  const apps = (S.settings.jobs || []).filter(j => j.applied && ks.includes(j.applied)).length;
+  const per = hs.map(h => [h.label, ks.filter(k => S.days[k] && S.days[k].habits && S.days[k].habits[h.id]).length]);
+  return {from: ks[0], to: t, wch, avgP, pDays: pDays.length, avgS, nS: sl.length, habitsPct: Math.round(hDone / (hs.length * 7) * 100), per, wo, kcalAct, foc, scr, urg, spent, apps};
+}
+function sectionReport() {
+  const r = weekReport(), row = (k, v) => `<li><span>${k}</span><span>${v}</span></li>`;
+  return `<h2>This week · ${esc(fmtDate(r.from))} to ${esc(fmtDate(r.to))}</h2>
+  <div class="card"><ul class="list">
+    ${row('Weight', r.wch == null ? 'Log 2+ weigh-ins' : (r.wch <= 0 ? '−' : '+') + fmtKg(Math.abs(r.wch)) + ' kg')}
+    ${row('Workouts', r.wo + ' of 5')}
+    ${row('Protein, average', r.avgP == null ? 'No meals logged' : Math.round(r.avgP) + ' g (' + r.pDays + ' days logged)')}
+    ${row('Sleep, average', r.avgS == null ? 'Not logged' : fmtSleep(r.avgS))}
+    ${row('Habits done', r.habitsPct + '%')}
+    ${row('Focus / scrolled', r.foc + ' / ' + r.scr + ' min')}
+    ${row('Sport and cardio', Math.round(r.kcalAct) + ' kcal (estimate)')}
+    ${row('Money spent', inr(r.spent))}
+    ${row('Job applications', r.apps)}
+  </ul>
+  <div class="small" style="margin-top:10px">${r.per.map(([l, n]) => esc(l) + ' ' + n + '/7').join(' · ')}</div>
+  <button class="ghost" data-mo="copyrep">Copy weekly summary</button><p class="small" style="margin:8px 0 0">Copies plain text to paste into Notes, or into an AI chat if you choose. Nothing leaves your phone unless you paste it somewhere.</p></div>`;
+}
+function reportText() {
+  const r = weekReport();
+  return [`AURA weekly summary, ${r.from} to ${r.to}`, `Weight change: ${r.wch == null ? 'n/a' : fmtKg(r.wch) + ' kg'}`, `Workouts: ${r.wo}/5`, `Avg protein: ${r.avgP == null ? 'n/a' : Math.round(r.avgP) + ' g'}`,
+    `Avg sleep: ${r.avgS == null ? 'n/a' : fmtSleep(r.avgS)}`, `Habits: ${r.habitsPct}% (${r.per.map(([l, n]) => l + ' ' + n + '/7').join(', ')})`, `Focus ${r.foc} min, scrolled ${r.scr} min, urges caught ${r.urg}`,
+    `Sport/cardio: ${Math.round(r.kcalAct)} kcal (estimate)`, `Spent: ₹${Math.round(r.spent)}`, `Job applications: ${r.apps}`].join('\n');
+}
+function sheetExpense() {
+  openSheet(`<h3>Add expense</h3><label class="f" for="ex-a">Amount (₹)</label><input class="in" id="ex-a" type="number" inputmode="numeric" placeholder="250" autofocus>
+    <div class="q">${seg('cat', CATS, 'Groceries')}</div><label class="f" for="ex-n">Note (optional)</label><input class="in" id="ex-n" placeholder="Chicken, 1 kg">
+    <p class="small red" id="ex-err" hidden></p><button class="cta" id="ex-go">Save</button>`, p => {
+    wireSegs(p);
+    p.querySelector('#ex-go').addEventListener('click', () => { const a = Number(p.querySelector('#ex-a').value); if (!(a > 0 && a <= 1000000)) { const e = p.querySelector('#ex-err'); e.textContent = 'Enter the amount in rupees.'; e.hidden = false; return; }
+      (S.settings.exp || (S.settings.exp = [])).push({id: 'e' + Date.now().toString(36), date: today(), amt: Math.round(a), cat: segVal(p, 'cat') || 'Other', note: p.querySelector('#ex-n').value.trim().slice(0, 60)}); saveSettings(); closeSheet(); render(); toast('Expense saved'); });
+  });
+}
+function sheetJob(id) {
+  const j = id ? (S.settings.jobs || []).find(x => x.id === id) : null;
+  openSheet(`<h3>${j ? 'Update job' : 'Add a job'}</h3><label class="f" for="jb-c">Company</label><input class="in" id="jb-c" value="${esc(j ? j.co : '')}">
+    <label class="f" for="jb-r">Role</label><input class="in" id="jb-r" value="${esc(j ? j.role : '')}">
+    <div class="q"><p>Status</p>${seg('st', JOB_ST, j ? j.status : 'Applied')}</div>
+    <label class="f" for="jb-n">Next step (optional)</label><input class="in" id="jb-n" placeholder="HR call Friday" value="${esc(j ? j.next || '' : '')}">
+    <p class="small red" id="jb-err" hidden></p><button class="cta" id="jb-go">Save</button>${j ? '<button class="ghost red" id="jb-del">Delete</button>' : ''}`, p => {
+    wireSegs(p);
+    p.querySelector('#jb-go').addEventListener('click', () => { const co = p.querySelector('#jb-c').value.trim(), role = p.querySelector('#jb-r').value.trim(), st = segVal(p, 'st') || 'Applied';
+      if (!co || !role) { const e = p.querySelector('#jb-err'); e.textContent = 'Enter the company and role.'; e.hidden = false; return; }
+      const list = S.settings.jobs || (S.settings.jobs = []), x = j || {id: 'j' + Date.now().toString(36), date: today()};
+      Object.assign(x, {co: co.slice(0, 60), role: role.slice(0, 80), status: st, next: p.querySelector('#jb-n').value.trim().slice(0, 80)});
+      if (st !== 'Saved' && !x.applied) x.applied = today(); if (!j) list.push(x); saveSettings(); closeSheet(); render(); toast('Saved'); });
+    const del = p.querySelector('#jb-del'); if (del) del.addEventListener('click', () => { S.settings.jobs = S.settings.jobs.filter(x => x.id !== id); saveSettings(); closeSheet(); render(); });
+  });
+}
+async function pasteHealth() {
+  let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (e) { toast('Paste was blocked. Allow it when Safari asks.'); return; }
+  const m = /steps\D{0,3}(\d{1,6})/i.exec(txt || '');
+  if (!m) { toast('No steps found. Run the Health shortcut first.'); return; }
+  const n = Number(m[1]); if (n > 100000) { toast('That step count looks wrong'); return; }
+  day(today()).steps = n; saveDay(today()); render(); toast(n.toLocaleString('en-IN') + ' steps from Health');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-mo]'); if (!b) return; const a = b.dataset.mo;
+  if (a === 'exp') sheetExpense();
+  else if (a === 'delexp') { S.settings.exp = S.settings.exp.filter(x => x.id !== b.dataset.id); saveSettings(); render(); }
+  else if (a === 'addjob') sheetJob();
+  else if (a === 'job') sheetJob(b.dataset.id);
+  else if (a === 'copyrep') navigator.clipboard.writeText(reportText()).then(() => toast('Summary copied'), () => toast('Copy is blocked here'));
+  else if (a === 'paste') pasteHealth();
+});
+
 function render() {
   if (needsSetup() && tab() !== 'more') { $('#view').innerHTML = viewSetup(); renderTabs(); return; }
   const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, learn: viewLearn, more: viewMore}[tab()];
-  $('#view').innerHTML = v(); renderTabs(); drawSpark();
+  $('#view').innerHTML = v(); renderTabs(); drawSpark(); if (tab() === 'focus') tickFocus(); else clearInterval(focusT);
 }
 
 /* ---------- sheets ---------- */
@@ -885,9 +1076,9 @@ document.addEventListener('submit', e => {
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
 /* ---------- start ---------- */
-Local.load(); render(); askPersist();
+Local.load(); migrateSpend(); render(); askPersist();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__aura = {S, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+window.__aura = {S, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
 }
 </script>
 </body>
