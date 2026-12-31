@@ -93,6 +93,8 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;st
 .logrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;margin-top:10px}.logrow .in{min-height:44px}
 .sbars{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;height:70px;align-items:end;margin-top:14px}.sb{height:100%;display:flex;align-items:flex-end;background:var(--s2);border-radius:4px;overflow:hidden}.sb i{display:block;width:100%;background:var(--gold);border-radius:4px}
 .fbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:120px}.fb{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut)}.fbp{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.fbp i{display:block;width:40%;border-radius:3px;min-height:2px}.fbp .g{background:var(--gold)}.fbp .r{background:var(--red)}
+textarea.code{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:190px;white-space:pre;overflow:auto;tab-size:4}
+.out{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;min-height:20px;margin:12px 0 0}.out:empty{display:none}.out.ok{border-color:var(--green)}.out.no{border-color:var(--red)}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.panel{animation:none}.bar i{transition:none}}
 </style>
@@ -258,7 +260,6 @@ function viewSoon(title, lead, items) {
   <h1>${title}</h1><p class="sub">${lead}</p>
   <div class="card" style="margin-top:18px"><div class="small gold">Arriving in the next build</div><ul class="list soon">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
 }
-const viewLearn = () => viewSoon('Learn', 'Python and SQL you run on your phone, and AI one concept at a time.', ['Python that runs on your phone (no data sent)','SQL on treasury-style data: bank statements, GL, recons','AI track: basics → ML → LLMs → agents','Daily lesson ticks "Study AI" automatically','CMA question of the day']);
 
 function viewMore() {
   const s = S.settings, w = weights().slice(-30).reverse();
@@ -889,6 +890,101 @@ document.addEventListener('click', e => {
   else if (a === 'paste') pasteHealth();
 });
 
+/* ---------- Learn: Python, SQL and AI lessons that run on the phone. Engines are hosted on this site. ---------- */
+const LEARN = {lessons: null, loading: null, cur: null, track: 'Python', sql: null, worker: null, seq: 0, wait: {}};
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('load ' + src)); document.head.appendChild(s); });
+function loadLessons() { if (!LEARN.loading) LEARN.loading = loadScript('learn/lessons.js').then(() => { LEARN.lessons = window.AURA_LESSONS; if (tab() === 'learn') render(); }).catch(() => { LEARN.loading = null; toast("Lessons didn't load. Open AURA online once."); }); return LEARN.loading; }
+function pyWorker() {
+  if (!LEARN.worker) { LEARN.worker = new Worker('learn/py-worker.mjs', {type: 'module'}); LEARN.worker.onmessage = e => { const w = LEARN.wait[e.data.id]; if (w) { clearTimeout(w.t); delete LEARN.wait[e.data.id]; w.ok(e.data); } }; }
+  return LEARN.worker;
+}
+function runPython(code, limitMs = 60000) {
+  return new Promise(ok => { const id = ++LEARN.seq, w = pyWorker();
+    const t = setTimeout(() => { w.terminate(); LEARN.worker = null; delete LEARN.wait[id]; ok({ok: false, out: '', err: 'Stopped after ' + Math.round(limitMs / 1000) + ' s. Is there a loop that never ends?'}); }, limitMs);
+    LEARN.wait[id] = {ok, t}; w.postMessage({id, code}); });
+}
+async function sqlEngine() { if (!LEARN.sql) { await loadScript('learn/vendor/sqljs/sql-wasm.js'); LEARN.sql = await window.initSqlJs({locateFile: f => 'learn/vendor/sqljs/' + f}); } return LEARN.sql; }
+async function runSQL(q) { const SQL = await sqlEngine(), db = new SQL.Database(); try { db.exec(window.AURA_SQL_SEED); const r = db.exec(q); return r.length ? r[r.length - 1] : {columns: [], values: []}; } finally { db.close(); } }
+const normOut = s => String(s).trim().split('\n').map(l => l.trim()).join('\n');
+const rowsKey = (r, ordered) => { const rows = r.values.map(v => JSON.stringify(v.map(x => typeof x === 'number' ? Math.round(x * 100) / 100 : x))); return (ordered ? rows : rows.sort()).join('|'); };
+const learnDone = () => (S.settings.learn && S.settings.learn.done) || {};
+function markDone(id) {
+  S.settings.learn = S.settings.learn || {done: {}}; if (!S.settings.learn.done[id]) S.settings.learn.done[id] = today();
+  const d = day(today()); d.habits.study = true; d.lessons = Array.from(new Set((d.lessons || []).concat(id))); saveSettings(); saveDay(today());
+}
+function learnStreak() { let n = 0, k = today(); if (!(S.days[k] && (S.days[k].lessons || []).length)) k = addDays(k, -1); while (S.days[k] && (S.days[k].lessons || []).length) { n++; k = addDays(k, -1); } return n; }
+
+function viewLearn() {
+  const t = today();
+  if (!LEARN.lessons) { loadLessons(); return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div><h1>Learn</h1><p class="sub">Loading lessons…</p>`; }
+  const L = LEARN.lessons, done = learnDone(), nDone = L.filter(l => done[l.id]).length;
+  if (LEARN.cur) return viewLesson(L.find(l => l.id === LEARN.cur));
+  const next = L.find(l => !done[l.id]);
+  const list = L.filter(l => l.track === LEARN.track);
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  <h1>Learn</h1><p class="sub">Python and SQL that run on your phone, and AI one idea at a time. A lesson takes about 5 minutes and ticks Study AI.</p>
+  <div class="grid"><div class="tile"><span class="small">Progress</span><span><b>${nDone} / ${L.length}</b><div class="bar"><i style="width:${nDone / L.length * 100}%"></i></div></span></div>
+  <div class="tile"><span class="small">Streak</span><span><b>${learnStreak()} day${learnStreak() === 1 ? '' : 's'}</b><div class="small">${(day(t).lessons || []).length ? 'Done today' : 'One lesson keeps it going'}</div></span></div></div>
+  ${next ? `<button class="cta" data-ln="open" data-id="${esc(next.id)}">Next: ${esc(next.title)}</button>` : '<p class="small gold" style="margin-top:14px">All 24 lessons done. Go deeper with the courses below.</p>'}
+  <h2>Tracks</h2><div class="seg">${['Python', 'SQL', 'AI'].map(k => `<button type="button" aria-pressed="${LEARN.track === k}" data-ln="track" data-v="${k}">${k} <span class="small">${L.filter(l => l.track === k && done[l.id]).length}/${L.filter(l => l.track === k).length}</span></button>`).join('')}</div>
+  <div class="card" style="margin-top:10px"><ul class="list">${list.map((l, i) => `<li><button class="tap" style="text-align:left;padding:0;width:auto" data-ln="open" data-id="${esc(l.id)}">${i + 1}. ${esc(l.title)}</button><span class="${done[l.id] ? 'gold' : 'small'}">${done[l.id] ? 'Done' : l.track === 'AI' ? 'Read + quiz' : 'Exercise'}</span></li>`).join('')}</ul></div>
+  <h2>Go deeper (free courses)</h2>
+  <div class="card"><ul class="list">${(window.AURA_COURSES || []).map(([n, u]) => `<li><a href="${esc(u)}" style="color:var(--ink)">${esc(n)}</a></li>`).join('')}</ul>
+  <p class="small" style="margin:8px 0 0">These open in your browser. The first Python lesson downloads the Python engine from your AURA site (about 13 MB, once); after that it works offline.</p></div>`;
+}
+function viewLesson(l) {
+  const done = !!learnDone()[l.id], L = LEARN.lessons, i = L.indexOf(l), nxt = L[i + 1];
+  const code = l.starter != null ? `<label class="f" for="code">${l.track === 'SQL' ? 'Your query' : 'Your code'}</label>
+    <textarea class="in code" id="code" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off">${esc(l.starter)}</textarea>
+    <div class="row" style="gap:8px;margin-top:8px">${l.track !== 'SQL' ? '<button class="btn" data-ln="indent">Indent</button>' : ''}<button class="btn" data-ln="answer">Show answer</button><button class="btn" data-ln="reset">Reset</button></div>
+    <button class="cta" data-ln="run">Run and check</button><pre class="out" id="out" aria-live="polite"></pre>` : '';
+  const quiz = l.quiz ? `<div class="q"><p>${esc(l.quiz.q)}</p><div class="seg" style="flex-direction:column" data-seg="quiz">${l.quiz.options.map((o, k) => `<button type="button" aria-pressed="false" data-v="${k}" style="text-align:left">${esc(o)}</button>`).join('')}</div><p class="small" id="qz"></p></div>` : '';
+  return `<div class="top"><button class="btn" data-ln="back">← Lessons</button><span class="mark">AURA</span></div>
+  <h1 style="font-size:26px">${esc(l.title)}</h1><p class="small gold">${esc(l.track)} · lesson ${L.filter(x => x.track === l.track).indexOf(l) + 1}${done ? ' · done' : ''}</p>
+  <p>${esc(l.body)}</p>${l.task ? `<div class="card"><b style="font-weight:500">Task</b><p style="margin:6px 0 0">${esc(l.task)}</p></div>` : ''}
+  ${code}${quiz}
+  ${nxt ? `<button class="ghost" data-ln="open" data-id="${esc(nxt.id)}">Next lesson: ${esc(nxt.title)}</button>` : ''}`;
+}
+function finishCheck(l) {
+  const needQuiz = !!l.quiz, needCode = l.starter != null, st = LEARN.state || {};
+  if ((!needQuiz || st.quiz) && (!needCode || st.code)) { const first = !learnDone()[l.id]; markDone(l.id); if (first) toast('Lesson done · Study AI ticked'); }
+}
+async function runLesson(l) {
+  const out = $('#out'), code = $('#code').value; out.className = 'out'; out.textContent = l.track === 'SQL' ? 'Running…' : (LEARN.worker ? 'Running…' : 'Starting Python (first time takes a few seconds)…');
+  if (l.track === 'SQL') {
+    try { const r = await runSQL(code), exp = await runSQL(l.solution);
+      const tbl = r.columns.length ? r.columns.join(' | ') + '\n' + r.values.slice(0, 20).map(v => v.join(' | ')).join('\n') + (r.values.length > 20 ? '\n… ' + r.values.length + ' rows' : '') : '(no rows)';
+      const ok = rowsKey(r, l.ordered) === rowsKey(exp, l.ordered) && r.columns.length === exp.columns.length;
+      out.textContent = tbl + '\n\n' + (ok ? '✓ Correct' : '✗ Not yet: expected ' + exp.values.length + ' row' + (exp.values.length === 1 ? '' : 's') + ' with ' + exp.columns.length + ' column' + (exp.columns.length === 1 ? '' : 's') + (l.ordered ? ', in order' : '') + '.');
+      out.className = 'out ' + (ok ? 'ok' : 'no'); if (ok) { LEARN.state.code = true; finishCheck(l); }
+    } catch (e) { out.textContent = 'SQL error: ' + (e.message || e); out.className = 'out no'; }
+    return;
+  }
+  const r = await runPython(code), got = normOut(r.out);
+  if (!r.ok) { out.textContent = (got ? got + '\n' : '') + r.err; out.className = 'out no'; return; }
+  const ok = got === normOut(l.expect);
+  out.textContent = (got || '(nothing printed)') + '\n\n' + (ok ? '✓ Correct' : '✗ Not yet. Expected output:\n' + l.expect);
+  out.className = 'out ' + (ok ? 'ok' : 'no'); if (ok) { LEARN.state.code = true; finishCheck(l); }
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ln]'); if (!b) return; const a = b.dataset.ln, L = LEARN.lessons;
+  const l = LEARN.cur && L ? L.find(x => x.id === LEARN.cur) : null;
+  if (a === 'open') { LEARN.cur = b.dataset.id; LEARN.state = {}; render(); window.scrollTo(0, 0); }
+  else if (a === 'back') { LEARN.cur = null; render(); }
+  else if (a === 'track') { LEARN.track = b.dataset.v; render(); }
+  else if (a === 'run' && l) runLesson(l);
+  else if (a === 'answer' && l) { $('#code').value = l.solution; }
+  else if (a === 'reset' && l) { $('#code').value = l.starter; $('#out').textContent = ''; }
+  else if (a === 'indent') { const ta = $('#code'), s = ta.selectionStart; ta.setRangeText('    ', s, ta.selectionEnd, 'end'); ta.focus(); }
+});
+document.addEventListener('click', e => {
+  const q = e.target.closest('[data-seg="quiz"] button'); if (!q || !LEARN.cur) return;
+  const l = LEARN.lessons.find(x => x.id === LEARN.cur), k = Number(q.dataset.v), ok = k === l.quiz.answer, p = $('#qz');
+  q.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === q));
+  p.textContent = ok ? '✓ Right.' : '✗ Not quite. Read the lesson once more and try again.'; p.className = 'small ' + (ok ? 'gold' : 'red');
+  if (ok) { LEARN.state.quiz = true; finishCheck(l); }
+});
+
 function render() {
   if (needsSetup() && tab() !== 'more') { $('#view').innerHTML = viewSetup(); renderTabs(); return; }
   const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, learn: viewLearn, more: viewMore}[tab()];
@@ -1078,7 +1174,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 /* ---------- start ---------- */
 Local.load(); migrateSpend(); render(); askPersist();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__aura = {S, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+window.__aura = {S, LEARN, runPython, runSQL, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
 }
 </script>
 </body>

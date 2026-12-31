@@ -5,7 +5,8 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 
 ## Milestones (checkpoint with user after each)
 - [x] v1 Core: first-open setup, design system, Morning check-in, Evening check-out, habits + streaks, water, steps, weight trend + needed pace, focus goal, targets, backup/restore/delete, offline PWA
-- [ ] Food next, then Focus, then Learn: Python (Pyodide) + SQL (sql.js) self-hosted in this repo, treasury-style datasets, AI track, CMA question of the day
+- [x] Learn: Pyodide 314.0.8 (module worker, 60 s stop) + sql.js 1.17.0 self-hosted in learn/vendor; 24 original lessons (8 Python, 8 SQL on made-up treasury data, 8 AI with quiz); answers verified on CPython and in-app engines; completing a lesson ticks Study AI; builder at learn/src/build_lessons.py
+- [ ] CMA question of the day (not built: needs a trustworthy question source)
 - [x] Food: 20 high-protein dishes (chicken/paneer/soya/eggs, any cuisine) with macros computed from verified per-ingredient values, food log with portions + extra roti/rice, live protein/calorie tiles on Today, meal-prep batches (3-day fridge flag), weekly plan -> grocery list, monthly budget in INR, custom foods
 - [x] Train: workout logger from split (rest timer, last-time prefill, suggested-not-automatic progression), athletic plan (single-leg, carries, core), easy-return joint-friendly phase (14 days), daily 10-min mobility, sport/cardio calories (2024 Compendium METs), records + weekly volume, 14-night sleep stats, coach notes on phone
 - [x] Focus: timer that survives app close, auto-tick Focused work at goal, scroll-urge swap (podcast search link / mobility / lesson / breathing), focused vs scrolled 7-day chart, Screen Time + Shortcuts nudge guide
@@ -28,3 +29,4 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 - 31 Dec: Train tab built; 23 Train checks pass. Order agreed: Train -> Food -> Focus -> Learn.
 - 31 Dec: Food tab built (21 checks). Added stricter 'nothing cut off at right edge' checks to all suites after a clipped-layout bug the old overflow check missed.
 - 31 Dec: Focus, Money, Jobs, report, Health paste built (23 checks). Privacy check now allows only tap-to-open podcast search links and blocks fetch/XHR/beacons/external scripts.
+- 31 Dec: Learn built (17 checks incl. every answer passing on the phone engines). Found and fixed sql5 returning no rows; builder now refuses empty answers.

@@ -12,3 +12,4 @@ wrangler.jsonc
 .gitignore
 .nojekyll
 .assetsignore
+learn/src

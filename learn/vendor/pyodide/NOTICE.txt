@@ -1,0 +1,2 @@
+Pyodide 314.0.8, unmodified files from the npm package "pyodide".
+License: Mozilla Public License 2.0. Source: https://github.com/pyodide/pyodide
