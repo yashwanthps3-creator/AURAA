@@ -24,6 +24,8 @@ with sync_playwright() as p:
     check(pg.evaluate("document.querySelectorAll('[data-fd=recipe]').length") == 0, 'not on Food yet')
     pg.goto(URL + '#food'); pg.wait_for_timeout(150)
     check(pg.locator('[data-fd=recipe]').count() == 20, '20 dishes listed')
+    check('Meal prep' not in pg.inner_text('body'), 'meal prep hidden until switched on')
+    pg.click('[data-fd=extras]'); pg.wait_for_timeout(80)
     pg.click('[data-fd=log]'); pg.click('#lm-go')
     check(pg.is_visible('#lm-err'), 'log needs a dish')
     pg.click('#lm-list [data-v=r1]'); pg.fill('#lm-roti', '2'); pg.wait_for_timeout(50)

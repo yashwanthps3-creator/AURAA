@@ -58,7 +58,7 @@ with sync_playwright() as p:
     pg.click('[data-mo=exp]'); pg.fill('#ex-a', '1200'); pg.click('#ex-go'); pg.wait_for_timeout(80)
     body = pg.inner_text('body')
     check('₹1,650' in body and 'Transport' in body and 'Uber' in body, 'month total ₹1,650 by category')
-    pg.goto(URL + '#food'); pg.wait_for_timeout(100)
+    pg.goto(URL + '#food'); pg.wait_for_timeout(100); pg.click('[data-fd=extras]'); pg.wait_for_timeout(80)
     check('₹1,200' in pg.inner_text('body'), 'grocery expense shows in the Food budget')
     pg.goto(URL + '#more'); pg.wait_for_timeout(100)
 

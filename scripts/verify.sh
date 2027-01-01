@@ -7,6 +7,7 @@ echo "→ train tests"; python3 tests/test_train.py
 echo "→ food tests"; python3 tests/test_food.py
 echo "→ focus, money, jobs, report tests"; python3 tests/test_focus_more.py
 echo "→ learn tests"; python3 tests/test_learn.py
+echo "→ low-effort mode, habits, sharing, Android"; python3 tests/test_light.py
 echo "→ offline test (service worker)"; python3 tests/test_offline.py
 echo "→ privacy check: no background network calls, outside links only to an allowlist (opened by your tap)"
 if grep -nE "https?://" index.html sw.js | grep -vE "w3.org/2000/svg|https://open\.spotify\.com/search/|https://podcasts\.apple\.com/search\?term="; then echo "FAILED: app code references an outside host. AURA must not call out."; exit 1; fi
