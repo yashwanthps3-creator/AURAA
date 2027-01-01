@@ -51,7 +51,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width': 390, 'height': 844})
 
     # Money
-    pg.goto(URL + '#more'); pg.wait_for_timeout(150)
+    pg.goto(URL + '#money'); pg.wait_for_timeout(150)
     pg.click('[data-mo=exp]'); pg.click('#ex-go')
     check(pg.is_visible('#ex-err'), 'expense needs an amount')
     pg.fill('#ex-a', '450'); pg.click('[data-seg=cat] [data-v=Transport]'); pg.fill('#ex-n', 'Uber'); pg.click('#ex-go'); pg.wait_for_timeout(50)

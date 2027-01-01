@@ -31,3 +31,18 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 - 31 Dec: Focus, Money, Jobs, report, Health paste built (23 checks). Privacy check now allows only tap-to-open podcast search links and blocks fetch/XHR/beacons/external scripts.
 - 31 Dec: Learn built (17 checks incl. every answer passing on the phone engines). Found and fixed sql5 returning no rows; builder now refuses empty answers.
 - 2 Jan: Low-effort mode: Usual morning (one tap), weekly weigh-in card, auto-ticked habits (sleep on time, good food via protein, gym, study, focused work), shorter check-out with All good, quick-add favourite meals + same as yesterday, food extras hidden by default. Habits editable; Share card; Android shows Digital Wellbeing guide and hides Apple Health bits. Reminders live in iOS Reminders (web apps can't schedule notifications without a server). Blocking reels needs a native app + Apple Family Controls entitlement, so ScreenZen is recommended instead.
+
+## 2 Jan 2027 — Aurora look, themes, motion, Money tab, price files
+- [x] Aurora glass look (design option D2) with 4 switchable themes: Aurora, Ember, Mercury, Sakura (More → Look and feel, or tap AURA at the top)
+- [x] Calm motion switch; Reduce Motion respected
+- [x] Liquid-glass tab bar with springy lens; tabs now Today/Food/Train/Focus/Money/More; Learn opens from More
+- [x] Today: liquid habit circle that rises per tick; chips pop and draw a check; confetti on full day and on close day
+- [x] Haptics: iPhone switch-control tap (iOS 18+), Android vibrate; on/off switch
+- [x] Money tab: income/savings/investments hidden until the switch is flipped (auto-hides on leave, after 60 s, or app hidden); budgets with 80% amber / over red; daily allowance; bills with Mark paid; recent expenses; investments with allocation; emergency fund
+- [x] Price files read on the phone: NSE bhavcopy (UDiFF zip/csv and older SYMBOL/CLOSE_PRICE csv) and AMFI NAVAll.txt (8-column 2026 layout); keeps only held prices
+- [x] tests/test_money.py added to verify; sw cache aura-v8
+### Review
+- All 8 suites pass, privacy check passes. Not yet verified on a real iPhone: haptic switch trick, backdrop blur performance, DecompressionStream zip read (Safari 16.4+).
+### Parked (needs Yashwanth)
+- XIRR for SIPs needs purchase dates; not built.
+- Separate scheduled market task (NSE/AMFI pull + rule-based scan) needs hosts allowed in claude.ai settings and a private repo.

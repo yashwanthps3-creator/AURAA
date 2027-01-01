@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="AURA">
-<meta name="theme-color" content="#0a0a0b">
+<meta name="theme-color" content="#060a12">
 <title>AURA</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,8 +18,11 @@ PICTURE: the weight trend line on a graphite card, gold line on black.
 COLOUR and TYPE: black #0a0a0b, graphite surfaces, champagne #cdb07a accent; iPhone system font (no font download).
 LAYOUT: one column for one hand; bottom tab bar; sheets rise from the bottom.
 */
-:root{color-scheme:dark;--bg:#0a0a0b;--s1:#131315;--s2:#1b1b1f;--s3:#242429;--line:#2a2a2f;--ink:#efece6;--mut:#8d8a83;--dim:#5f5d58;--gold:#cdb07a;--goldink:#1a1408;--goldsoft:rgba(205,176,122,.12);--red:#e3836f;--green:#9cc59a;--r:18px}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--s1:rgba(255,255,255,.055);--s2:rgba(255,255,255,.08);--s3:rgba(255,255,255,.15);--line:rgba(255,255,255,.12);--red:#ff8f7d;--green:#8fe3a8;--amb:#ffc46b;--r:20px;
+ --bg:#060a12;--ink:#e9f4f7;--mut:#a9bcc8;--dim:#72879a;--gold:#5fe3c8;--goldink:#04211b;--goldsoft:rgba(95,227,200,.14);--cta:linear-gradient(135deg,#5fe3c8,#7a8cff);--b1:#1fb89a;--b2:#5b4bff;--b3:#0e6fa8;--lq2:rgba(122,140,255,.6)}
+:root[data-theme=ember]{--bg:#0c0a0b;--ink:#f3eadb;--mut:#bcae98;--dim:#85796a;--gold:#ecc98a;--goldink:#2a1a07;--goldsoft:rgba(236,201,138,.14);--cta:linear-gradient(180deg,#f2d6a0,#d8ae66);--b1:#8a4a1e;--b2:#5a2248;--b3:#4a3214;--lq2:rgba(240,166,74,.55)}
+:root[data-theme=mercury]{--bg:#08090b;--ink:#f1f3f5;--mut:#a9afb7;--dim:#737880;--gold:#c8f560;--goldink:#1a2205;--goldsoft:rgba(200,245,96,.13);--cta:linear-gradient(180deg,#d6ff7a,#a8d93c);--b1:#4a505a;--b2:#2a3a14;--b3:#30343b;--lq2:rgba(201,206,214,.5)}
+:root[data-theme=sakura]{--bg:#0d0810;--ink:#f8eef4;--mut:#c8b0be;--dim:#8d7785;--gold:#ff9ecf;--goldink:#2a0a1c;--goldsoft:rgba(255,158,207,.14);--cta:linear-gradient(135deg,#ff9ecf,#b78cff);--b1:#a0306e;--b2:#5a2ea6;--b3:#c2506f;--lq2:rgba(183,140,255,.6)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink)}
 body{font:16px/1.5 -apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) 0 0}
@@ -95,13 +98,76 @@ nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;st
 .fbars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;height:120px}.fb{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mut)}.fbp{flex:1;width:100%;display:flex;gap:3px;align-items:flex-end;justify-content:center}.fbp i{display:block;width:40%;border-radius:3px;min-height:2px}.fbp .g{background:var(--gold)}.fbp .r{background:var(--red)}
 textarea.code{font:14px/1.5 ui-monospace,Menlo,monospace;min-height:190px;white-space:pre;overflow:auto;tab-size:4}
 .out{background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-word;min-height:20px;margin:12px 0 0}.out:empty{display:none}.out.ok{border-color:var(--green)}.out.no{border-color:var(--red)}
+/* ---------- Aurora glass look (themes above). Motion respects Reduce Motion and the Calm motion switch. ---------- */
+#aur{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--bg)}
+#aur i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+#aur i:nth-child(1){width:340px;height:340px;left:-110px;top:-80px;background:var(--b1);animation:d1 16s ease-in-out infinite}
+#aur i:nth-child(2){width:320px;height:320px;right:-130px;top:38%;background:var(--b2);animation:d2 19s ease-in-out infinite}
+#aur i:nth-child(3){width:300px;height:300px;left:-40px;bottom:-60px;background:var(--b3);animation:d3 22s ease-in-out infinite}
+@keyframes d1{50%{transform:translate(70px,50px) scale(1.18)}}@keyframes d2{50%{transform:translate(-60px,70px) scale(.88)}}@keyframes d3{50%{transform:translate(50px,-60px)}}
+html,body{background:transparent}
+.card,.tile,.chip,.panel,.seg button,.btn,.ghost{backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%)}
+.card,.tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+.panel{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.cta{background:var(--cta);box-shadow:0 8px 24px color-mix(in srgb,var(--gold) 25%,transparent)}
+.card,.tile,.chip,.cta,.ghost,.btn,.seg button{transition:transform .16s cubic-bezier(.2,.8,.2,1),background .3s,border-color .3s,color .3s}
+.card.tap:active,.tile:active,.chip:active,.cta:active,.ghost:active,.btn:active,.seg button:active{transform:scale(.96)}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--goldink)}
+.chip[aria-pressed=true] .n{color:var(--goldink);opacity:.7}
+.chip svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chip.draw path{stroke-dasharray:20;animation:chk .35s .08s ease-out backwards}
+@keyframes chk{from{stroke-dashoffset:20}}
+.pop{animation:pop .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.1)}80%{transform:scale(.97)}100%{transform:scale(1)}}
+#view.in>*{animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+#view.in>*:nth-child(2){animation-delay:.03s}#view.in>*:nth-child(3){animation-delay:.06s}#view.in>*:nth-child(4){animation-delay:.09s}#view.in>*:nth-child(5){animation-delay:.12s}#view.in>*:nth-child(6){animation-delay:.15s}#view.in>*:nth-child(n+7){animation-delay:.18s}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+button.mark{padding:6px 0 6px 10px;min-height:32px}
+/* liquid-glass tab bar with a springy lens */
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line);border-radius:34px;background:rgba(255,255,255,.07);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 30px rgba(0,0,0,.45);padding:6px;max-width:536px;margin:0 auto}
+nav .in{position:relative}
+#tabs{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
+nav a{min-height:52px;padding:6px 0 4px;font-size:10px;transition:color .3s}
+#lens{position:absolute;top:0;bottom:0;left:0;width:calc(100% / 6);border-radius:28px;background:var(--goldsoft);border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.28);transition:transform .5s cubic-bezier(.34,1.45,.64,1)}
+#lens.s0{animation:ln0 .5s ease}#lens.s1{animation:ln1 .5s ease}
+@keyframes ln0{40%{scale:1.25 .88}}@keyframes ln1{40%{scale:1.25 .88}}
+#toast{bottom:calc(150px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 70%,#fff 8%);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#rest{bottom:calc(96px + env(safe-area-inset-bottom))}
+/* liquid habit circle */
+.hero{display:flex;align-items:center;gap:16px;margin-top:16px}
+.lq{position:relative;width:116px;height:116px;flex:none;border-radius:50%;overflow:hidden;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent);background:rgba(255,255,255,.04);box-shadow:inset 0 0 24px var(--goldsoft)}
+.lq svg{position:absolute;inset:0;width:100%;height:100%}
+.lq g{transition:transform 1.1s cubic-bezier(.34,1.2,.64,1)}
+.lq .w1{animation:wave 3s linear infinite}.lq .w2{animation:wave 4.6s linear infinite reverse}
+@keyframes wave{to{transform:translateX(-120px)}}
+.lq b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:30px;font-weight:650;text-shadow:0 1px 8px rgba(0,0,0,.35);line-height:1.1}
+.lq b small{font-size:11px;font-weight:500;opacity:.85}
+/* switch with a stretchy knob */
+.sw{position:relative;width:54px;height:32px;flex:none;border-radius:16px;background:var(--s3);border:1px solid var(--line);transition:background .3s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .4s cubic-bezier(.34,1.56,.64,1)}
+.sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true] i{left:25px}
+.sw.go i{animation:knob .4s ease}@keyframes knob{45%{width:32px}}
+.amt.hid{letter-spacing:.12em;color:var(--mut)}
+.amt.show{animation:unblur .45s ease}@keyframes unblur{from{filter:blur(8px);opacity:.3}}
+.alloc{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px;margin-top:12px}.alloc i{display:block;height:100%}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin-right:6px}
+.sw-row{display:flex;gap:10px;margin-top:10px}.swatch{flex:1;min-height:62px;border-radius:16px;border:1px solid var(--line);font-size:12px;display:flex;align-items:flex-end;padding:8px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.swatch[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.bar i.warn{background:var(--amb)}.bar i.over{background:var(--red)}
+.panel [hidden]{display:none!important}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+#confetti span{position:absolute;left:50%;top:45%;border-radius:2px;animation:burst 1.2s cubic-bezier(.1,.7,.3,1) forwards}
+@keyframes burst{to{transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(.4);opacity:0}}
+:root.calm #aur i,:root.calm #view.in>*,:root.calm .lq .w1,:root.calm .lq .w2{animation:none}
+@media (prefers-reduced-motion:reduce){#aur i,#view.in>*,.lq .w1,.lq .w2,.pop,.chip.draw path,#lens,#confetti span,.sw.go i,.amt.show{animation:none!important}.lq g,#lens,.sw i{transition:none}}
 @keyframes up{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.panel{animation:none}.bar i{transition:none}}
 </style>
 </head>
 <body>
+<div id="aur" aria-hidden="true"><i></i><i></i><i></i></div>
 <main id="view" aria-live="polite"></main>
-<nav aria-label="Sections"><div class="in" id="tabs"></div></nav>
+<nav aria-label="Sections"><div class="in"><span id="lens" aria-hidden="true"></span><div id="tabs"></div></div></nav>
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
 <div id="rest" hidden><span>Rest <b id="rest-t">1:30</b></span><button class="btn" data-tr="skiprest">Skip</button></div>
 <div id="toast" role="status"></div>
@@ -123,6 +189,36 @@ const fmtL = ml => (Math.round(ml / 100) / 10).toFixed(1).replace(/\.0$/, '');
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1800); };
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const WORKOUTS = ['Push','Pull','Legs','Upper','Lower','Full body','Walk / cycle','Rest'];
+/* ---------- look and feel: themes, motion after render, haptics, confetti ---------- */
+const THEMES = [['aurora', 'Aurora', 'linear-gradient(135deg,#1fb89a,#5b4bff)'], ['ember', 'Ember', 'linear-gradient(135deg,#8a4a1e,#ecc98a)'], ['mercury', 'Mercury', 'linear-gradient(135deg,#3a3f47,#c8f560)'], ['sakura', 'Sakura', 'linear-gradient(135deg,#a0306e,#b78cff)']];
+const THEME_BG = {aurora: '#060a12', ember: '#0c0a0b', mercury: '#08090b', sakura: '#0d0810'};
+const UI = {reveal: false, t: 0};
+const FX = {q: []};
+const fx = f => FX.q.push(f);
+function runFx() { const q = FX.q.splice(0); FX.revealAnim = false; if (q.length) requestAnimationFrame(() => requestAnimationFrame(() => q.forEach(f => { try { f(); } catch (e) {} }))); }
+function applyTheme() {
+  const r = document.documentElement, th = THEME_BG[S.settings.theme] ? S.settings.theme : 'aurora';
+  if (r.dataset.theme !== th) { r.dataset.theme = th; const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = THEME_BG[th]; }
+  r.classList.toggle('calm', !!S.settings.calm);
+}
+// iPhone: toggling a hidden switch control gives a light tap (Safari on iOS 18+). Android: a short vibration.
+const haptic = (() => { let lab; return () => { if (S.settings.haptics === false) return; try {
+  if (navigator.vibrate) { navigator.vibrate(8); return; }
+  if (!lab) { lab = document.createElement('label'); lab.setAttribute('aria-hidden', 'true'); lab.style.cssText = 'position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0'; const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1; lab.append(i); document.body.append(lab); }
+  lab.click(); } catch (e) {} }; })();
+function confetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const old = $('#confetti'); if (old) old.remove();
+  const c = document.createElement('div'), acc = getComputedStyle(document.documentElement).getPropertyValue('--gold').trim(), cols = [acc, '#ffffff', '#ff8f7d', '#7a8cff', '#ffc46b'];
+  c.id = 'confetti'; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = Array.from({length: 28}, (_, i) => { const a = i / 28 * Math.PI * 2, r = 110 + (i % 4) * 40; return `<span style="width:${5 + i % 3 * 2}px;height:${11 - i % 3 * 2}px;background:${cols[i % 5]};--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r * .9 - 60)}px"></span>`; }).join('');
+  document.body.append(c); setTimeout(() => c.remove(), 1400); haptic();
+}
+function sw(key, on, label) { // a switch that slides with a stretchy knob after the screen redraws
+  const anim = FX.sw === key;
+  if (anim) { FX.sw = null; fx(() => { const el = document.querySelector(`[data-sw="${key}"]`); if (el) { el.setAttribute('aria-checked', String(on)); el.classList.add('go'); } }); }
+  return `<button class="sw" role="switch" aria-checked="${anim ? !on : on}" data-sw="${key}" aria-label="${esc(label)}"><i></i></button>`;
+}
 
 /* ---------- defaults: generic only. Personal details are entered on first open and stay on the phone. ---------- */
 const DEFAULTS = {
@@ -207,14 +303,20 @@ const ICONS = {
   train:'<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
   focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
   learn:'<path d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"/>',
+  money:'<path d="M7 5h10M7 9h10M8 5c6 0 6 8 0 8l7 7"/>',
   more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'
 };
-const TABS = [['today','Today'],['food','Food'],['train','Train'],['focus','Focus'],['learn','Learn'],['more','More']];
-const tab = () => { const h = location.hash.slice(1); return TABS.some(t => t[0] === h) ? h : 'today'; };
+const TABS = [['today','Today'],['food','Food'],['train','Train'],['focus','Focus'],['money','Money'],['more','More']];
+const ROUTES = ['today','food','train','focus','money','more','learn'];
+const tab = () => { const h = location.hash.slice(1); return ROUTES.includes(h) ? h : 'today'; };
 
 function renderTabs() {
   const cur = tab();
-  $('#tabs').innerHTML = TABS.map(([id, l]) => `<a href="#${id}" ${id === cur ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${l}</a>`).join('');
+  const at = cur === 'learn' ? 'more' : cur, i = Math.max(0, TABS.findIndex(t => t[0] === at));
+  $('#tabs').innerHTML = TABS.map(([id, l]) => `<a href="#${id}" ${id === at ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg>${l}</a>`).join('');
+  const lens = $('#lens'); lens.style.transform = `translateX(${i * 100}%)`;
+  if (renderTabs.last != null && renderTabs.last !== i) lens.className = 's' + (renderTabs.n = ((renderTabs.n || 0) + 1) % 2);
+  renderTabs.last = i;
 }
 
 function viewToday() {
@@ -235,10 +337,16 @@ function viewToday() {
   else if (!d.checkout) action = `<button class="${evening ? 'cta' : 'ghost'}" data-act="checkout">Evening check-out</button>`;
   else action = '';
   const sm = d.checkout ? summary(d) : null;
+  const frac = s.habits.length ? habitsDone / s.habits.length : 0, lv = Math.round(150 - 128 * frac), lvFrom = FX.lv ?? 150; FX.lv = lv;
+  fx(() => { const g = $('#lqg'); if (g) g.style.transform = `translateY(${lv}px)`; });
+  const best = s.habits.map(h => [h.label, streak(h.id)]).sort((a, b) => b[1] - a[1])[0];
+  const hero = `<div class="card hero"><div class="lq" role="img" aria-label="${habitsDone} of ${s.habits.length} habits done"><svg viewBox="0 0 120 150" preserveAspectRatio="none" aria-hidden="true"><g id="lqg" style="transform:translateY(${lvFrom}px)"><path class="w2" d="M0 8 Q30 0 60 8 T120 8 T180 8 T240 8 T300 8 V220 H0z" style="fill:var(--lq2)"/><path class="w1" d="M0 10 Q30 18 60 10 T120 10 T180 10 T240 10 T300 10 V220 H0z" style="fill:var(--gold);opacity:.85"/></g></svg><b>${habitsDone}<small>of ${s.habits.length} habits</small></b></div>
+    <div><div style="font-size:18px;font-weight:600;line-height:1.25">${frac === 1 ? 'Full day. Close it out.' : habitsDone ? Math.round(frac * 100) + '% of today filled' : 'Fill today up'}</div><div class="small" style="margin-top:6px">${best && best[1] ? 'Best streak: ' + esc(best[0]) + ', ' + best[1] + ' day' + (best[1] === 1 ? '' : 's') : 'Streaks start with one tick'}<br>Today: ${esc(wk)}</div></div></div>`;
   return `
-  <div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  <div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>${greet}${s.name ? ', ' + esc(s.name) : ''}</h1>
   <p class="sub">${lastNight ? 'Slept ' + lastNight + ' · ' : ''}${esc(wk)}${d.checkin ? ' · day started ' + esc(d.checkin.at) : ''}</p>
+  ${hero}
   ${action}
   ${d.checkin && d.checkin.quick ? '<button class="btn" style="margin-top:10px" data-act="checkin">Edit this morning</button>' : ''}
   ${d.checkin && isWeighDay() && d.weight == null ? `<div class="card" style="margin-top:14px"><div class="small gold">Weigh-in day</div><div class="logrow" style="grid-template-columns:minmax(0,1fr) auto"><input class="in" id="wq" type="number" step="0.1" inputmode="decimal" placeholder="${fmtKg(currentWeight())} kg" aria-label="Weight in kg"><button class="btn gold" data-act="wq">Save</button></div><p class="small" style="margin:8px 0 0">Once a week is enough. Same time, before breakfast.</p></div>` : ''}
@@ -260,7 +368,7 @@ function viewToday() {
   </div>
   ${isAndroid ? '' : '<button class="ghost" data-mo="paste">Paste steps from Health</button>'}
   <h2>Discipline · ${habitsDone}/${s.habits.length}</h2>
-  <div class="chips">${s.habits.map(h => { const on = !!d.habits[h.id], n = streak(h.id); return `<button class="chip" aria-pressed="${on}" data-habit="${esc(h.id)}">${esc(h.label)}${n ? `<span class="n">${n}d</span>` : ''}</button>`; }).join('')}</div>
+  <div class="chips">${s.habits.map(h => { const on = !!d.habits[h.id], n = streak(h.id); return `<button class="chip" aria-pressed="${on}" data-habit="${esc(h.id)}">${on ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4 4L19 7"/></svg>' : ''}${esc(h.label)}${n ? `<span class="n">${n}d</span>` : ''}</button>`; }).join('')}</div>
   <h2>Focus goal</h2>
   <button class="card tap" data-act="focus"><span style="${d.checkin && d.checkin.focus ? '' : 'color:var(--mut)'}">${esc(d.checkin && d.checkin.focus ? d.checkin.focus : 'Set the one thing that makes today a win')}</span></button>
   ${flags.length ? `<h2>Worth knowing</h2>${flags.map(f => `<div class="card flag small" style="color:var(--ink)">${esc(f)}</div>`).join('')}` : ''}
@@ -269,16 +377,22 @@ function viewToday() {
 }
 
 function viewSoon(title, lead, items) {
-  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>${title}</h1><p class="sub">${lead}</p>
   <div class="card" style="margin-top:18px"><div class="small gold">Arriving in the next build</div><ul class="list soon">${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
 }
 
 function viewMore() {
   const s = S.settings, w = weights().slice(-30).reverse();
-  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
-  <h1>More</h1><p class="sub">Weekly report, money, jobs and settings.</p>
-  ${sectionReport()}${sectionMoney()}${sectionJobs()}
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
+  <h1>More</h1><p class="sub">Learn, weekly report, jobs, look and settings.</p>
+  <a class="card tap" href="#learn" style="display:block;color:inherit;text-decoration:none;margin-top:16px"><div class="row" style="align-items:center"><span><b style="font-weight:600">Learn</b><br><span class="small">Python, SQL and AI lessons that run on this phone</span></span><span class="gold">Open ›</span></div></a>
+  <h2>Look and feel</h2>
+  <div class="card"><div class="sw-row">${THEMES.map(([id, l, g]) => `<button class="swatch" style="background:${g}" data-theme-set="${id}" aria-pressed="${(s.theme || 'aurora') === id}">${l}</button>`).join('')}</div>
+    <div class="row" style="margin-top:14px;align-items:center"><span>Haptics<br><span class="small">${isAndroid ? 'A short vibration on key taps' : 'Light taps on iPhone (iOS 18 or later)'}</span></span>${sw('hap', s.haptics !== false, 'Haptics')}</div>
+    <div class="row" style="margin-top:12px;align-items:center"><span>Calm motion<br><span class="small">Stops the moving background and waves</span></span>${sw('calm', !!s.calm, 'Calm motion')}</div>
+    <p class="small" style="margin:10px 0 0">Tip: tap AURA at the top of any screen to switch theme.</p></div>
+  ${sectionReport()}${sectionJobs()}
 ${isAndroid ? '' : `  <h2>Apple Health steps</h2>
   <div class="card"><ol class="small" style="margin:0;padding-left:18px;color:var(--ink);line-height:1.7"><li>Shortcuts app → <b>+</b> → name it <i>AURA steps</i>.</li><li>Add <i>Find Health Samples</i>: Type is Steps, Start Date is Today.</li><li>Add <i>Calculate Statistics</i>: Sum of Health Samples.</li><li>Add <i>Text</i>: <code>AURA steps=</code> then the Sum.</li><li>Add <i>Copy to Clipboard</i>.</li></ol>
   <p class="small" style="margin:10px 0 0">Run it (or add it to your Home Screen), then tap <b>Paste steps from Health</b> on Today. AURA only reads the clipboard when you tap.</p></div>
@@ -341,7 +455,7 @@ function drawSpark() {
 const needsSetup = () => !(S.settings.startWeight > 0 && S.settings.goalHigh > 0 && S.settings.goalLow > 0 && S.settings.goalDate);
 function viewSetup() {
   const d = new Date(); d.setMonth(d.getMonth() + 4); const def = dstr(d);
-  return `<div class="top"><span>${esc(fmtDate(today()))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>Set up AURA</h1><p class="sub">About 20 seconds. Saved only on this phone; never sent anywhere.</p>
   <form class="card" id="setupForm" style="margin-top:18px" novalidate>
     <label class="f" for="u-name">Your name</label><input class="in" id="u-name" name="name" autocomplete="given-name" placeholder="Arjun">
@@ -478,7 +592,7 @@ function viewTrain() {
   }
   const recs = Object.entries(rec).filter(([, v]) => v.best > 0).sort((a, b) => b[1].e1 - a[1].e1).slice(0, 8);
   const maxH = 10, bars = sl.nights.map(n => `<div class="sb" title="${esc(n.k)}"><i style="height:${n.h == null ? 0 : Math.min(100, n.h / maxH * 100)}%"></i></div>`).join('');
-  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>Train</h1><p class="sub">Strength, mobility and sport. ${wk.n} session${wk.n === 1 ? '' : 's'} in the last 7 days.</p>
   ${easyOn() ? `<div class="card flag" style="margin-top:14px"><div class="small gold">Easy return · ${easyLeft()} day${easyLeft() === 1 ? '' : 's'} left</div><p class="small" style="margin:6px 0 0;color:var(--ink)">Joint-friendly plan: no deep squats, lunges, jumps or heavy hinges. Leave 3–4 reps in the tank. Joint pain 0–3/10 is fine; 4–6 that settles within hours, go lighter; 7+, swelling or giving way, stop and get it checked.</p></div>` : ''}
   <h2>Workout</h2>${session}
@@ -632,7 +746,7 @@ function viewFood() {
   const t = today(), d = day(t), s = S.settings, tot = dayFood(d), meals = d.meals || [];
   const stock = (s.stock || []).filter(x => x.left > 0), week = s.week || {}, gl = groceryList(), spent = monthSpend();
   const bar = (v, max) => `<div class="bar"><i style="width:${Math.min(100, max ? v / max * 100 : 0)}%"></i></div>`;
-  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>Food</h1><p class="sub">20 easy high-protein dishes with chicken, paneer, soya and eggs, plus your own.</p>
   <div class="grid">
     <div class="tile"><span class="small">Protein</span><span><b>${r0(tot.p)} / ${s.protein} g</b>${bar(tot.p, s.protein)}</span></div>
@@ -765,7 +879,7 @@ function viewFocus() {
   const days7 = Array.from({length: 7}, (_, i) => { const k = addDays(t, i - 6), x = S.days[k] || {}; return {k, f: focusMins(x), s: scrollMins(x), u: x.urges || 0}; });
   const max = Math.max(60, ...days7.map(x => Math.max(x.f, x.s)));
   const urges7 = days7.reduce((a, x) => a + x.u, 0), pods = s.podcasts || PODCASTS_DEFAULT;
-  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>Focus</h1><p class="sub">${d.checkin && d.checkin.focus ? 'Today: ' + esc(d.checkin.focus) : 'Swap the scroll for something that pays you back.'}</p>
   <div class="card" style="margin-top:14px;text-align:center">
     ${run ? `<div class="small gold">${esc(run.label || 'Focus')} · until ${new Date(run.end).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit'})}</div><div id="ft" class="big" style="font-size:64px;margin:14px 0;font-variant-numeric:tabular-nums">--:--</div>
@@ -830,16 +944,196 @@ const JOB_ST = ['Saved', 'Applied', 'Interview', 'Offer', 'Rejected'];
 const monthKey = (off = 0) => { const d = new Date(today() + 'T12:00:00'); d.setMonth(d.getMonth() + off); return dstr(d).slice(0, 7); };
 const expMonth = ym => (S.settings.exp || []).filter(x => x.date.slice(0, 7) === ym);
 function migrateSpend() { const s = S.settings; if (s.spend && s.spend.length) { s.exp = (s.exp || []).concat(s.spend.map((x, i) => ({id: 'm' + i + x.date, date: x.date, amt: x.amt, cat: 'Groceries', note: ''}))); delete s.spend; saveSettings(); } }
-function sectionMoney() {
-  const cur = expMonth(monthKey()), prev = expMonth(monthKey(-1)), tot = cur.reduce((a, x) => a + x.amt, 0), ptot = prev.reduce((a, x) => a + x.amt, 0);
-  const by = CATS.map(c => [c, cur.filter(x => x.cat === c).reduce((a, x) => a + x.amt, 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  const recent = cur.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 8);
-  return `<h2>Money · ${esc(new Date(today() + 'T12:00:00').toLocaleDateString('en-IN', {month: 'long'}))}</h2>
-  <div class="card"><div class="row"><span class="big" style="font-size:34px">${inr(tot)}</span><span class="small">${ptot ? 'Last month ' + inr(ptot) : ''}</span></div>
-  ${by.length ? `<div style="margin-top:12px">${by.map(([c, v]) => `<div class="row small" style="margin-top:8px"><span style="color:var(--ink)">${esc(c)}</span><span>${inr(v)}</span></div><div class="bar"><i style="width:${v / tot * 100}%"></i></div>`).join('')}</div>` : '<p class="small">Log what you spend in under 5 seconds.</p>'}
-  ${recent.length ? `<ul class="list" style="margin-top:10px">${recent.map(x => `<li><span>${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}<br><span class="small">${esc(fmtDate(x.date))}</span></span><span>${inr(x.amt)} <button class="btn" style="margin-left:6px" data-mo="delexp" data-id="${esc(x.id)}" aria-label="Delete expense">Delete</button></span></li>`).join('')}</ul>` : ''}
-  <button class="cta" data-mo="exp">Add expense</button></div>`;
+/* ---------- Money: budget, bills, expenses, investments. Amounts hide until you flip the switch. Price files are read on the phone. ---------- */
+const INV_T = ['Stock/ETF', 'Mutual fund', 'FD/RD', 'PF/PPF', 'Gold', 'Cash/bank'];
+const INV_C = ['var(--gold)', '#7a8cff', '#ffc46b', '#ff8fb0', '#8fe3a8', '#c9ced6'];
+const MARKET = t => t === 'Stock/ETF' || t === 'Mutual fund';
+const M = v => UI.reveal ? `<span class="amt${FX.revealAnim ? ' show' : ''}">${inr(v)}</span>` : '<span class="amt hid">₹ ••••</span>';
+const daysInMonth = ym => new Date(Number(ym.slice(0, 4)), Number(ym.slice(5, 7)), 0).getDate();
+const up = v => String(v || '').trim().toUpperCase();
+function hVal(h) { const px = (S.settings.px || {})[h.id]; if (px && MARKET(h.type) && h.units > 0) return h.units * px.p; return h.val != null ? h.val : (h.cost || 0); }
+function invTotals() { const inv = S.settings.inv || [], val = inv.reduce((a, h) => a + hVal(h), 0), cost = inv.reduce((a, h) => a + (h.cost || 0), 0); return {inv, val, cost, gain: val - cost}; }
+function billState(b) { const ym = monthKey(), due = ym + '-' + pad(Math.min(b.day, daysInMonth(ym))); return {paid: expMonth(ym).some(x => x.billId === b.id), n: daysBetween(today(), due)}; }
+function avgMonthSpend() { const ms = [-1, -2, -3].map(o => expMonth(monthKey(o)).reduce((a, x) => a + x.amt, 0)).filter(v => v > 0); return ms.length ? ms.reduce((a, b) => a + b) / ms.length : expMonth(monthKey()).reduce((a, x) => a + x.amt, 0); }
+function setReveal(on) { UI.reveal = on; FX.sw = 'reveal'; FX.revealAnim = on; clearTimeout(UI.t); if (on) UI.t = setTimeout(() => { UI.reveal = false; if (tab() === 'money') render(); }, 60000); render(); }
+document.addEventListener('visibilitychange', () => { if (document.hidden && UI.reveal) { UI.reveal = false; render(); } });
+function viewMoney() {
+  const s = S.settings, ym = monthKey(), cur = expMonth(ym), spent = cur.reduce((a, x) => a + x.amt, 0), bud = s.budgets || {};
+  const budTot = CATS.reduce((a, c) => a + (Number(bud[c]) || 0), 0), dleft = daysInMonth(ym) - Number(today().slice(8, 10)) + 1, left = budTot - spent;
+  const inc = s.income || 0, rate = inc ? Math.round((inc - spent) / inc * 100) : null;
+  const byCat = CATS.map(c => [c, cur.filter(x => x.cat === c).reduce((a, x) => a + x.amt, 0), Number(bud[c]) || 0]).filter(x => x[1] > 0 || x[2] > 0);
+  const bills = (s.bills || []).map(b => ({...b, ...billState(b)})).sort((a, b) => (a.paid - b.paid) || a.n - b.n);
+  const T = invTotals(), byType = INV_T.map((t, i) => [t, T.inv.filter(h => h.type === t).reduce((a, h) => a + hVal(h), 0), INV_C[i]]).filter(x => x[1] > 0);
+  const efHave = T.inv.filter(h => h.type === 'Cash/bank' || h.type === 'FD/RD').reduce((a, h) => a + hVal(h), 0), efNeed = (s.efMonths || 6) * avgMonthSpend();
+  const recent = cur.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 6), pl = s.pxLast || {};
+  const bar = (v, lim) => { const p = lim ? v / lim * 100 : 0; return `<div class="bar"><i class="${p > 100 ? 'over' : p >= 80 ? 'warn' : ''}" style="width:${Math.min(100, p)}%"></i></div>`; };
+  const month = new Date(today() + 'T12:00:00').toLocaleDateString('en-IN', {month: 'long'});
+  return `<div class="top"><span>${esc(fmtDate(today()))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
+  <h1>Money</h1>
+  <div class="row" style="align-items:center"><p class="sub">${UI.reveal ? 'Showing amounts. They hide when you leave this screen or after a minute.' : 'Income, savings and investments are hidden.'}</p>${sw('reveal', UI.reveal, 'Show amounts')}</div>
+  <div class="card" style="margin-top:14px">
+    <div class="row"><span class="small">${esc(month)} · spent</span><span class="small ${left < 0 ? 'red' : ''}">${budTot ? (left >= 0 ? inr(left) + ' left' : inr(-left) + ' over') : ''}</span></div>
+    <div style="margin-top:6px"><span class="big">${inr(spent)}</span>${budTot ? `<span class="unit">of ${inr(budTot)}</span>` : ''}</div>
+    ${budTot ? bar(spent, budTot) + `<p class="small" style="margin:8px 0 0">${left > 0 ? 'About ' + inr(left / dleft) + ' a day for the next ' + dleft + ' day' + (dleft === 1 ? '' : 's') + '.' : 'This month\'s budget is used up.'}</p>` : '<p class="small" style="margin:8px 0 0">Set a monthly budget to see how much is left per day.</p>'}
+    <div class="two" style="margin-top:12px"><div><div class="small">Income</div><b style="font-weight:500">${inc ? M(inc) : '—'}</b></div><div><div class="small">Saved so far</div><b style="font-weight:500">${rate == null ? '—' : UI.reveal ? `<span class="amt">${rate}%</span>` : '<span class="amt hid">••%</span>'}</b></div></div>
+    <button class="cta" data-mo="exp">Add expense</button><button class="ghost" data-my="budget">Income and budgets</button>
+  </div>
+  ${byCat.length ? `<h2>By category</h2><div class="card">${byCat.map(([c, v, l]) => `<div class="row small" style="margin-top:8px"><span style="color:var(--ink)">${esc(c)}</span><span>${inr(v)}${l ? ' / ' + inr(l) : ''}</span></div>${bar(v, l || spent)}`).join('')}</div>` : ''}
+  ${recent.length ? `<h2>Recent</h2><div class="card"><ul class="list">${recent.map(x => `<li><span>${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}<br><span class="small">${esc(fmtDate(x.date))}</span></span><span>${inr(x.amt)} <button class="btn" style="margin-left:6px" data-mo="delexp" data-id="${esc(x.id)}" aria-label="Delete expense">Delete</button></span></li>`).join('')}</ul></div>` : ''}
+  <h2>Bills</h2>
+  <div class="card">${bills.length ? `<ul class="list">${bills.map(b => `<li><span>${esc(b.name)}<br><span class="small">${inr(b.amt)} · ${b.paid ? 'paid this month' : b.n === 0 ? 'due today' : b.n > 0 ? 'due in ' + b.n + ' day' + (b.n === 1 ? '' : 's') : 'overdue by ' + (-b.n) + ' day' + (b.n === -1 ? '' : 's')}</span></span>${b.paid ? '<span class="gold">Paid ✓</span>' : `<button class="btn gold" data-my="paid" data-id="${esc(b.id)}">Mark paid</button>`}</li>`).join('')}</ul>` : '<p class="small" style="margin:0">Rent, EMI, phone, subscriptions. One tap marks a bill paid and logs the expense.</p>'}
+    <button class="ghost" data-my="bill">${bills.length ? 'Add or remove bills' : 'Add a bill'}</button></div>
+  <h2>Investments and savings</h2>
+  <div class="card">
+    <div class="row"><span class="small">Net worth</span><span class="small">${[pl.NSE ? 'NSE ' + esc(pl.NSE) : '', pl.AMFI ? 'NAV ' + esc(pl.AMFI) : ''].filter(Boolean).join(' · ')}</span></div>
+    <div class="big" style="margin-top:6px">${T.inv.length ? M(T.val) : '—'}</div>
+    ${T.inv.length ? `<div class="row small" style="margin-top:6px"><span>Invested ${M(T.cost)}</span><span class="${T.gain >= 0 ? 'green' : 'red'}">${UI.reveal ? (T.gain >= 0 ? '+' : '−') + inr(Math.abs(T.gain)) + ' · ' : ''}${T.cost ? (T.gain >= 0 ? '+' : '−') + Math.abs(T.gain / T.cost * 100).toFixed(1) + '%' : ''}</span></div>` : ''}
+    ${byType.length && T.val > 0 ? `<div class="alloc">${byType.map(([t, v, c]) => `<i style="width:${v / T.val * 100}%;background:${c}"></i>`).join('')}</div><div class="small" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">${byType.map(([t, v, c]) => `<span><span class="dot" style="background:${c}"></span>${esc(t)} ${Math.round(v / T.val * 100)}%</span>`).join('')}</div>` : ''}
+    ${T.inv.length ? `<ul class="list" style="margin-top:8px">${T.inv.map(h => { const v = hVal(h), g = h.cost ? (v - h.cost) / h.cost * 100 : null, px = (s.px || {})[h.id];
+      return `<li><button class="tap" style="padding:0;text-align:left" data-my="hold" data-id="${esc(h.id)}">${esc(h.name)}<br><span class="small">${esc(h.type)}${h.sip ? ' · SIP on day ' + h.sipDay : ''}${MARKET(h.type) ? (px ? ' · ' + inr2(px.p) : ' · no price yet') : ''}</span></button><span style="text-align:right">${M(v)}${g == null ? '' : `<br><span class="small ${g >= 0 ? 'green' : 'red'}">${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%</span>`}</span></li>`; }).join('')}</ul>` : '<p class="small">Add stocks, mutual funds, FDs, PF, gold and bank balances. Values stay on this phone.</p>'}
+    <button class="ghost" data-my="hold">Add investment</button>
+    <button class="ghost" data-my="pxpick">Load price file (NSE or AMFI)</button><input type="file" id="pxfile" accept=".zip,.csv,.txt" hidden>
+    <p class="small" style="margin:8px 0 0"><b>Stocks:</b> nseindia.com → All Reports → Capital Market → Daily Reports → the bhavcopy zip. <b>Mutual funds:</b> amfiindia.com → NAV Download → Complete NAV Report. AURA reads the file on this phone and keeps only the prices of what you hold.</p>
+  </div>
+  <h2>Emergency fund</h2>
+  <div class="card"><div class="row"><span>${M(efHave)} <span class="small">of ${efNeed ? M(efNeed) : 'a target'}</span></span><span class="small">${efNeed ? Math.min(100, Math.round(efHave / efNeed * 100)) + '%' : ''}</span></div>${efNeed ? bar(efHave, efNeed) : ''}
+    <p class="small" style="margin:8px 0 0">Counts Cash/bank and FD/RD. Target: ${s.efMonths || 6} months of your average spending${efNeed ? '' : ', once you log expenses'}.</p></div>
+  <p class="small" style="margin-top:22px;text-align:center;color:var(--dim)">Not financial advice · figures are only as current as the last price file</p>`;
 }
+const inr2 = n => '₹' + (Math.round(n * 100) / 100).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function sheetBudget() {
+  const s = S.settings, b = s.budgets || {};
+  openSheet(`<h3>Income and budgets</h3><p class="small">Monthly amounts. Income stays hidden on the Money screen until you flip the switch.</p>
+    <label class="f" for="bd-inc">Monthly take-home income (₹)</label><input class="in" id="bd-inc" type="number" inputmode="numeric" value="${s.income || ''}">
+    <label class="f">Budget per category (₹ a month, leave blank for none)</label>
+    <div class="two">${CATS.map((c, i) => `<div><label class="f" for="bd-${i}" style="margin-top:4px">${esc(c)}</label><input class="in" id="bd-${i}" data-cat="${esc(c)}" type="number" inputmode="numeric" value="${b[c] || ''}"></div>`).join('')}</div>
+    <div class="q"><p>Emergency fund target</p>${seg('ef', ['3 months', '6 months', '9 months', '12 months'], (s.efMonths || 6) + ' months')}</div>
+    <p class="small red" id="bd-err" hidden></p><button class="cta" id="bd-go">Save</button>`, p => {
+    wireSegs(p);
+    p.querySelector('#bd-go').addEventListener('click', () => {
+      const inc = Number(p.querySelector('#bd-inc').value || 0), nb = {}; let bad = !(inc >= 0 && inc <= 1e8);
+      p.querySelectorAll('[data-cat]').forEach(i => { const v = Number(i.value || 0); if (!(v >= 0 && v <= 1e8)) bad = true; else if (v > 0) nb[i.dataset.cat] = Math.round(v); });
+      if (bad) { const e = p.querySelector('#bd-err'); e.textContent = 'Amounts must be zero or more.'; e.hidden = false; return; }
+      s.income = Math.round(inc) || null; s.budgets = nb; s.efMonths = parseInt(segVal(p, 'ef'), 10) || 6; saveSettings(); closeSheet(); render(); toast('Saved');
+    });
+  });
+}
+function sheetBills() {
+  const s = S.settings, bills = s.bills || [];
+  openSheet(`<h3>Bills</h3>${bills.length ? `<ul class="list">${bills.map(b => `<li><span>${esc(b.name)}<br><span class="small">${inr(b.amt)} · day ${b.day} · ${esc(b.cat)}</span></span><button class="btn" data-delbill="${esc(b.id)}">Remove</button></li>`).join('')}</ul>` : ''}
+    <label class="f" for="bl-n">Name</label><input class="in" id="bl-n" placeholder="Rent" maxlength="40">
+    <div class="two"><div><label class="f" for="bl-a">Amount (₹)</label><input class="in" id="bl-a" type="number" inputmode="numeric"></div><div><label class="f" for="bl-d">Due day (1–31)</label><input class="in" id="bl-d" type="number" inputmode="numeric" min="1" max="31"></div></div>
+    <div class="q">${seg('bcat', CATS, 'Bills')}</div>
+    <p class="small red" id="bl-err" hidden></p><button class="cta" id="bl-go">Add bill</button>`, p => {
+    wireSegs(p);
+    p.querySelectorAll('[data-delbill]').forEach(x => x.addEventListener('click', () => { s.bills = bills.filter(b => b.id !== x.dataset.delbill); saveSettings(); render(); sheetBills(); }));
+    p.querySelector('#bl-go').addEventListener('click', () => {
+      const n = p.querySelector('#bl-n').value.trim(), a = Number(p.querySelector('#bl-a').value), d = Number(p.querySelector('#bl-d').value), e = p.querySelector('#bl-err');
+      if (!n || !(a > 0 && a <= 1e8) || !(Number.isInteger(d) && d >= 1 && d <= 31)) { e.textContent = 'Enter a name, an amount and a due day from 1 to 31.'; e.hidden = false; return; }
+      (s.bills || (s.bills = [])).push({id: 'b' + Date.now().toString(36), name: n.slice(0, 40), amt: Math.round(a), day: d, cat: segVal(p, 'bcat') || 'Bills'}); saveSettings(); closeSheet(); render(); toast('Bill added');
+    });
+  });
+}
+function sheetHolding(id) {
+  const s = S.settings, h = id ? (s.inv || []).find(x => x.id === id) : null, t0 = h ? h.type : 'Mutual fund';
+  const num = v => v == null ? '' : v;
+  openSheet(`<h3>${h ? 'Edit investment' : 'Add investment'}</h3>
+    <div class="q">${seg('it', INV_T, t0)}</div>
+    <label class="f" for="iv-n">Name</label><input class="in" id="iv-n" maxlength="60" placeholder="Index fund, HDFC FD, EPF…" value="${esc(h ? h.name : '')}">
+    <div data-f="sym"><label class="f" for="iv-s">NSE symbol (or ISIN)</label><input class="in" id="iv-s" autocapitalize="characters" placeholder="NIFTYBEES" value="${esc(h ? h.sym || '' : '')}"></div>
+    <div data-f="code"><label class="f" for="iv-c">AMFI scheme code (or ISIN)</label><input class="in" id="iv-c" inputmode="text" placeholder="From your statement or the AMFI file" value="${esc(h ? h.code || '' : '')}"></div>
+    <div class="two"><div data-f="units"><label class="f" for="iv-u">Units / shares</label><input class="in" id="iv-u" type="number" step="any" inputmode="decimal" value="${num(h && h.units)}"></div>
+      <div><label class="f" for="iv-i">Amount invested (₹)</label><input class="in" id="iv-i" type="number" inputmode="numeric" value="${num(h && h.cost)}"></div></div>
+    <div data-f="val"><label class="f" for="iv-v">Current value or balance (₹)</label><input class="in" id="iv-v" type="number" inputmode="numeric" value="${num(h && h.val)}"></div>
+    <div class="two" data-f="sip"><div><label class="f" for="iv-sip">SIP a month (₹, optional)</label><input class="in" id="iv-sip" type="number" inputmode="numeric" value="${num(h && h.sip)}"></div><div><label class="f" for="iv-sd">SIP day</label><input class="in" id="iv-sd" type="number" inputmode="numeric" min="1" max="28" value="${num(h && h.sipDay)}"></div></div>
+    <p class="small red" id="iv-err" hidden></p><button class="cta" id="iv-go">Save</button>${h ? '<button class="ghost red" id="iv-del">Delete</button>' : ''}`, p => {
+    wireSegs(p);
+    const show = () => { const t = segVal(p, 'it'); p.querySelectorAll('[data-f]').forEach(el => { const f = el.dataset.f; el.hidden = !({sym: t === 'Stock/ETF', code: t === 'Mutual fund', units: MARKET(t), val: !MARKET(t), sip: t === 'Mutual fund'})[f]; }); };
+    show(); p.querySelector('[data-seg=it]').addEventListener('click', () => setTimeout(show, 0));
+    p.querySelector('#iv-go').addEventListener('click', () => {
+      const t = segVal(p, 'it'), g = k => p.querySelector(k).value.trim(), e = p.querySelector('#iv-err'), n = g('#iv-n'), units = Number(g('#iv-u') || 0), cost = Number(g('#iv-i') || 0), val = g('#iv-v') === '' ? null : Number(g('#iv-v'));
+      const sip = Number(g('#iv-sip') || 0), sd = Number(g('#iv-sd') || 0);
+      const bad = !n ? 'Give it a name.' : !(cost >= 0 && cost <= 1e10) ? 'Amount invested must be zero or more.' : MARKET(t) && !(units > 0) ? 'Enter the number of units or shares.' : t === 'Stock/ETF' && !g('#iv-s') ? 'Enter the NSE symbol, for example NIFTYBEES.' : t === 'Mutual fund' && !g('#iv-c') ? 'Enter the scheme code or ISIN so prices can be matched.' : !MARKET(t) && val != null && !(val >= 0) ? 'Current value must be zero or more.' : t === 'Mutual fund' && sip > 0 && !(sd >= 1 && sd <= 28) ? 'Pick a SIP day from 1 to 28.' : '';
+      if (bad) { e.textContent = bad; e.hidden = false; return; }
+      const list = s.inv || (s.inv = []), x = h || {id: 'i' + Date.now().toString(36)};
+      if (h && (h.sym !== up(g('#iv-s')) || h.code !== g('#iv-c') || h.type !== t) && s.px) delete s.px[x.id];
+      Object.assign(x, {type: t, name: n.slice(0, 60), cost: Math.round(cost), units: MARKET(t) ? units : null, sym: t === 'Stock/ETF' ? up(g('#iv-s')) : '', code: t === 'Mutual fund' ? g('#iv-c') : '',
+        val: MARKET(t) ? null : val, sip: t === 'Mutual fund' && sip > 0 ? Math.round(sip) : null, sipDay: t === 'Mutual fund' && sip > 0 ? sd : null});
+      if (!h) list.push(x); saveSettings(); closeSheet(); render(); toast('Saved');
+    });
+    const del = p.querySelector('#iv-del'); if (del) del.addEventListener('click', () => { s.inv = s.inv.filter(x => x.id !== id); if (s.px) delete s.px[id]; saveSettings(); closeSheet(); render(); });
+  });
+}
+/* price files: NSE bhavcopy (zip or csv, old or new column names) and AMFI NAVAll.txt. Read here, nothing is sent. */
+async function unzipText(buf) {
+  const v = new DataView(buf); let e = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
+  if (e < 0) throw new Error('not a zip');
+  let p = v.getUint32(e + 16, true);
+  for (let k = 0, n = v.getUint16(e + 10, true); k < n && v.getUint32(p, true) === 0x02014b50; k++) {
+    const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
+    const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
+    if (/\.(csv|txt)$/i.test(name)) {
+      const data = new Uint8Array(buf, lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), size);
+      if (method === 0) return new TextDecoder().decode(data);
+      if (method === 8) return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+      throw new Error('zip method');
+    }
+    p += 46 + nl + xl + cl;
+  }
+  throw new Error('no csv in zip');
+}
+function splitCsv(line) { const out = []; let cur = '', q = false; for (let i = 0; i < line.length; i++) { const c = line[i]; if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ',') { out.push(cur.trim()); cur = ''; } else cur += c; } out.push(cur.trim()); return out; }
+function parsePrices(text) {
+  const lines = String(text).replace(/^\uFEFF/, '').split(/\r?\n/), map = new Map(); let n = 0, d0 = '';
+  const hi = lines.slice(0, 5).findIndex(l => /scheme code/i.test(l) && /net asset value/i.test(l));
+  if (hi >= 0) { // AMFI: semicolon separated, columns found by name (AMFI added Plan and Option columns in 2026)
+    const cols = lines[hi].split(';').map(c => c.trim().toLowerCase()), f = re => cols.findIndex(c => re.test(c));
+    const iC = f(/^scheme code$/), iN = f(/net asset value/), iD = f(/^date$/), iIs = cols.map((c, i) => /isin/.test(c) ? i : -1).filter(i => i >= 0);
+    for (const l of lines.slice(hi + 1)) {
+      const p = l.split(';'), code = (p[iC] || '').trim(); if (p.length <= iN || !/^\d+$/.test(code)) continue;
+      const nav = parseFloat(p[iN]); if (!(nav > 0)) continue;
+      const val = {p: nav, d: iD >= 0 ? (p[iD] || '').trim() : ''}; d0 = d0 || val.d; n++;
+      map.set('MF:' + code, val); iIs.forEach(i => { const x = up(p[i]); if (x.length === 12) map.set('IN:' + x, val); });
+    }
+    return map.size ? {src: 'AMFI', map, n, d: d0} : null;
+  }
+  const cols = splitCsv(lines[0] || '').map(c => c.toLowerCase().replace(/[^a-z0-9]/g, '')), f = names => cols.findIndex(c => names.includes(c));
+  const iS = f(['tckrsymb', 'symbol']), iP = f(['clspric', 'closeprice', 'close', 'closepric']), iR = f(['sctysrs', 'series']), iD = f(['traddt', 'timestamp', 'date1', 'bizdt', 'date']), iI = f(['isin', 'isincode']);
+  if (iS < 0 || iP < 0) return null;
+  for (const l of lines.slice(1)) {
+    if (!l.trim()) continue; const p = splitCsv(l), sym = up(p[iS]), pr = parseFloat(p[iP]); if (!sym || !(pr > 0)) continue;
+    const ser = iR >= 0 ? up(p[iR]) : 'EQ', val = {p: pr, d: iD >= 0 ? (p[iD] || '').trim() : ''}, k = 'NSE:' + sym; d0 = d0 || val.d; n++;
+    if (!map.has(k) || ser === 'EQ') { map.set(k, val); const isin = up(p[iI]); if (iI >= 0 && isin.length === 12) map.set('IN:' + isin, val); }
+  }
+  return map.size ? {src: 'NSE', map, n, d: d0} : null;
+}
+async function importPrices(file) {
+  if (file.size > 80e6) { toast('That file is too big for a price file'); return; }
+  let text; try { const buf = await file.arrayBuffer(), u = new Uint8Array(buf.slice(0, 2)); text = (u[0] === 0x50 && u[1] === 0x4b) ? await unzipText(buf) : new TextDecoder().decode(buf); } catch (e) { toast("Couldn't open that file. Try the unzipped CSV."); return; }
+  const r = parsePrices(text);
+  if (!r) { openSheet('<h3>Not a price file</h3><p>AURA reads the NSE bhavcopy (zip or CSV) and the AMFI Complete NAV Report (NAVAll.txt). This file has neither layout.</p><button class="cta" data-close>OK</button>'); return; }
+  const s = S.settings, px = s.px || (s.px = {}), hit = [], miss = [];
+  (s.inv || []).filter(h => r.src === 'NSE' ? h.type === 'Stock/ETF' : h.type === 'Mutual fund').forEach(h => {
+    const keys = r.src === 'NSE' ? ['NSE:' + up(h.sym), 'IN:' + up(h.sym)] : ['MF:' + String(h.code || '').trim(), 'IN:' + up(h.code)];
+    const f = keys.map(k => r.map.get(k)).find(Boolean); if (f) { px[h.id] = {p: f.p, d: f.d}; hit.push(h.name); } else miss.push(h.name);
+  });
+  s.pxLast = {...(s.pxLast || {}), [r.src]: r.d || today()}; saveSettings(); render();
+  openSheet(`<h3>${r.src === 'NSE' ? 'NSE prices' : 'Mutual fund NAVs'} loaded</h3><p>${r.n.toLocaleString('en-IN')} prices read${r.d ? ', dated ' + esc(r.d) : ''}. Only the ones you hold were kept.</p>
+    ${hit.length ? `<p class="green" style="margin:0">Updated: ${hit.map(esc).join(', ')}</p>` : ''}
+    ${miss.length ? `<p class="red">Not found: ${miss.map(esc).join(', ')}. Check the ${r.src === 'NSE' ? 'NSE symbol' : 'scheme code'}.</p>` : ''}
+    ${!hit.length && !miss.length ? `<p class="small">Add your ${r.src === 'NSE' ? 'stocks and ETFs' : 'mutual funds'} under Investments, then load the file again.</p>` : ''}
+    <button class="cta" data-close>Done</button>`);
+}
+document.addEventListener('change', e => { if (e.target.id === 'pxfile' && e.target.files && e.target.files[0]) { importPrices(e.target.files[0]); e.target.value = ''; } });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-my]'); if (!b) return; const a = b.dataset.my, s = S.settings;
+  if (a === 'budget') sheetBudget();
+  else if (a === 'bill') sheetBills();
+  else if (a === 'hold') sheetHolding(b.dataset.id);
+  else if (a === 'pxpick') { const f = $('#pxfile'); if (f) f.click(); }
+  else if (a === 'paid') { const bl = (s.bills || []).find(x => x.id === b.dataset.id); if (!bl) return; (s.exp || (s.exp = [])).push({id: 'e' + Date.now().toString(36), date: today(), amt: bl.amt, cat: bl.cat || 'Bills', note: bl.name, billId: bl.id}); saveSettings(); haptic(); render(); toast(bl.name + ' paid'); }
+});
 function sectionJobs() {
   const jobs = S.settings.jobs || [], cnt = JOB_ST.map(st => [st, jobs.filter(j => j.status === st).length]);
   const wk = jobs.filter(j => j.applied && daysBetween(j.applied, today()) < 7).length;
@@ -958,12 +1252,12 @@ function learnStreak() { let n = 0, k = today(); if (!(S.days[k] && (S.days[k].l
 
 function viewLearn() {
   const t = today();
-  if (!LEARN.lessons) { loadLessons(); return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div><h1>Learn</h1><p class="sub">Loading lessons…</p>`; }
+  if (!LEARN.lessons) { loadLessons(); return `<div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div><h1>Learn</h1><p class="sub">Loading lessons…</p>`; }
   const L = LEARN.lessons, done = learnDone(), nDone = L.filter(l => done[l.id]).length;
   if (LEARN.cur) return viewLesson(L.find(l => l.id === LEARN.cur));
   const next = L.find(l => !done[l.id]);
   const list = L.filter(l => l.track === LEARN.track);
-  return `<div class="top"><span>${esc(fmtDate(t))}</span><span class="mark">AURA</span></div>
+  return `<div class="top"><span>${esc(fmtDate(t))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1>Learn</h1><p class="sub">Python and SQL that run on your phone, and AI one idea at a time. A lesson takes about 5 minutes and ticks Study AI.</p>
   <div class="grid"><div class="tile"><span class="small">Progress</span><span><b>${nDone} / ${L.length}</b><div class="bar"><i style="width:${nDone / L.length * 100}%"></i></div></span></div>
   <div class="tile"><span class="small">Streak</span><span><b>${learnStreak()} day${learnStreak() === 1 ? '' : 's'}</b><div class="small">${(day(t).lessons || []).length ? 'Done today' : 'One lesson keeps it going'}</div></span></div></div>
@@ -981,7 +1275,7 @@ function viewLesson(l) {
     <div class="row" style="gap:8px;margin-top:8px">${l.track !== 'SQL' ? '<button class="btn" data-ln="indent">Indent</button>' : ''}<button class="btn" data-ln="answer">Show answer</button><button class="btn" data-ln="reset">Reset</button></div>
     <button class="cta" data-ln="run">Run and check</button><pre class="out" id="out" aria-live="polite"></pre>` : '';
   const quiz = l.quiz ? `<div class="q"><p>${esc(l.quiz.q)}</p><div class="seg" style="flex-direction:column" data-seg="quiz">${l.quiz.options.map((o, k) => `<button type="button" aria-pressed="false" data-v="${k}" style="text-align:left">${esc(o)}</button>`).join('')}</div><p class="small" id="qz"></p></div>` : '';
-  return `<div class="top"><button class="btn" data-ln="back">← Lessons</button><span class="mark">AURA</span></div>
+  return `<div class="top"><button class="btn" data-ln="back">← Lessons</button><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
   <h1 style="font-size:26px">${esc(l.title)}</h1><p class="small gold">${esc(l.track)} · lesson ${L.filter(x => x.track === l.track).indexOf(l) + 1}${done ? ' · done' : ''}</p>
   <p>${esc(l.body)}</p>${l.task ? `<div class="card"><b style="font-weight:500">Task</b><p style="margin:6px 0 0">${esc(l.task)}</p></div>` : ''}
   ${code}${quiz}
@@ -1028,10 +1322,24 @@ document.addEventListener('click', e => {
 });
 
 function render() {
-  if (needsSetup() && tab() !== 'more') { $('#view').innerHTML = viewSetup(); renderTabs(); return; }
-  const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, learn: viewLearn, more: viewMore}[tab()];
-  $('#view').innerHTML = v(); renderTabs(); drawSpark(); if (tab() === 'focus') tickFocus(); else clearInterval(focusT);
+  applyTheme(); const t = tab(), el = $('#view'); if (t !== 'money') UI.reveal = false;
+  if (needsSetup() && t !== 'more') { el.innerHTML = viewSetup(); renderTabs(); FX.q.length = 0; return; }
+  const v = {today: viewToday, food: viewFood, train: viewTrain, focus: viewFocus, money: viewMoney, learn: viewLearn, more: viewMore}[t];
+  el.innerHTML = v(); renderTabs(); drawSpark(); if (t === 'focus') tickFocus(); else clearInterval(focusT);
+  if (render.last !== t) { el.classList.remove('in'); void el.offsetWidth; el.classList.add('in'); render.last = t; } else el.classList.remove('in');
+  runFx();
 }
+document.addEventListener('click', e => { // light haptic on the taps that matter
+  if (e.target.closest('[data-habit],.cta,nav a,.sw,.swatch,[data-theme-cycle],[data-my=paid]')) haptic();
+}, true);
+document.addEventListener('click', e => {
+  const c = e.target.closest('[data-theme-cycle]'), ts = e.target.closest('[data-theme-set]'), w = e.target.closest('[data-sw]'), s = S.settings;
+  if (c || ts) { const ids = THEMES.map(x => x[0]), cur = ids.indexOf(s.theme || 'aurora'), nx = ts ? ts.dataset.themeSet : ids[(cur + 1) % ids.length]; s.theme = nx; saveSettings(); render(); toast(THEMES.find(x => x[0] === nx)[1] + ' theme'); return; }
+  if (!w) return; const k = w.dataset.sw;
+  if (k === 'reveal') { setReveal(!UI.reveal); return; }
+  if (k === 'hap') s.haptics = s.haptics === false; else if (k === 'calm') s.calm = !s.calm; else return;
+  FX.sw = k; saveSettings(); render(); if (k === 'hap' && s.haptics !== false) haptic();
+});
 
 /* ---------- sheets ---------- */
 function openSheet(html, onMount) {
@@ -1098,7 +1406,7 @@ function sheetCheckout() {
       d.checkout = {at: new Date().toISOString(), workout: wk === 'Rest' ? 'Rest' : trained ? 'Yes' : (segVal(p, 'workout') || (good ? 'Yes' : null)), meals: ate ? 'Logged' : (segVal(p, 'meals') || (good ? 'Yes' : null)),
         digestion: segVal(p, 'digestion') || (good ? 'Good' : null), breathing: segVal(p, 'breathing') || (good ? 'None' : null), mood: m ? Number(m) : (good ? 4 : null)};
       if (d.checkout.workout === 'Yes' && wk !== 'Walk / cycle') d.habits.gym = true;
-      autoHabits(d); saveDay(t); closeSheet(); render(); toast('Day closed');
+      autoHabits(d); saveDay(t); closeSheet(); render(); toast('Day closed'); confetti();
     };
     p.querySelector('#co-go').addEventListener('click', () => close(false));
     p.querySelector('#co-good').addEventListener('click', () => close(true));
@@ -1189,7 +1497,9 @@ function sheetWipe() {
 /* ---------- events ---------- */
 document.addEventListener('click', e => {
   const h = e.target.closest('[data-habit]');
-  if (h) { const t = today(), d = day(t), id = h.dataset.habit; d.habits[id] = !d.habits[id]; saveDay(t); render(); return; }
+  if (h) { const t = today(), d = day(t), id = h.dataset.habit, hs = S.settings.habits, was = hs.every(x => d.habits[x.id]); d.habits[id] = !d.habits[id]; saveDay(t);
+    fx(() => { const el = document.querySelector(`[data-habit="${CSS.escape(id)}"]`); if (el) el.classList.add('pop', ...(d.habits[id] ? ['draw'] : [])); });
+    render(); if (!was && hs.every(x => d.habits[x.id])) { confetti(); toast('Every habit done today'); } return; }
   const dw = e.target.closest('[data-delw]');
   if (dw) { const d = S.days[dw.dataset.delw]; if (d) { d.weight = null; saveDay(d.date); render(); toast('Weight removed'); } return; }
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -1223,7 +1533,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 /* ---------- start ---------- */
 Local.load(); migrateSpend(); render(); askPersist();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__aura = {S, LEARN, runPython, runSQL, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+window.__aura = {S, UI, parsePrices, invTotals, hVal, LEARN, runPython, runSQL, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
 }
 </script>
 </body>

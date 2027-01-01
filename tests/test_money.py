@@ -1,0 +1,134 @@
+import os, sys, tempfile, zipfile
+sys.path.insert(0, os.path.dirname(__file__))
+from _browser import launch
+from playwright.sync_api import sync_playwright
+
+URL = 'file://' + os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'index.html'))
+SHOTS = os.path.join(os.path.dirname(__file__), 'shots'); os.makedirs(SHOTS, exist_ok=True)
+fails = []
+def check(cond, msg):
+    print(('PASS ' if cond else 'FAIL ') + msg)
+    if not cond: fails.append(msg)
+CUT = "document.documentElement.scrollWidth <= 360 && ![...document.querySelectorAll('#view *')].some(e => e.offsetParent && e.getBoundingClientRect().right > 361)"
+
+# made-up price files in the layouts NSE and AMFI publish
+tmp = tempfile.mkdtemp()
+udiff = ('TradDt,BizDt,Sgmt,Src,FinInstrmTp,FinInstrmId,ISIN,TckrSymb,SctySrs,XpryDt,FininstrmActlXpryDt,StrkPric,OptnTp,FinInstrmNm,OpnPric,HghPric,LwPric,ClsPric,LastPric,PrvsClsgPric\n'
+         '2026-12-31,2026-12-31,CM,NSE,STK,1,INF204KB14I2,NIFTYBEES,EQ,,,,,"Nippon India ETF, Nifty 50",280,282,279,281.50,281.6,279\n'
+         '2026-12-31,2026-12-31,CM,NSE,STK,2,INE000A01010,TESTCO,BE,,,,,Test Co BE,10,10,10,99.00,99,98\n'
+         '2026-12-31,2026-12-31,CM,NSE,STK,2,INE000A01010,TESTCO,EQ,,,,,Test Co,10,10,10,100.00,100,98\n')
+zp = os.path.join(tmp, 'BhavCopy_NSE_CM_0_0_0_20261231_F_0000.csv.zip')
+with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z: z.writestr('BhavCopy_NSE_CM_0_0_0_20261231_F_0000.csv', udiff)
+old = os.path.join(tmp, 'sec_bhavdata_full.csv')
+open(old, 'w').write('SYMBOL, SERIES, DATE1, PREV_CLOSE, OPEN_PRICE, CLOSE_PRICE\nNIFTYBEES, EQ, 30-Dec-2026, 279, 280, 280.00\n')
+amfi = os.path.join(tmp, 'NAVAll.txt')
+open(amfi, 'w').write('Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinvestment;Scheme Name;Plan;Option;Net Asset Value;Date\n \n'
+                      'Open Ended Schemes(Equity Scheme - Flexi Cap Fund)\n \nExample Mutual Fund\n'
+                      '999001;INF000X01AB1;-;Example Flexi Cap Fund - Direct Growth;Direct;Growth;85.4321;31-Dec-2026\n'
+                      '999002;INF000X01AC9;-;Example Liquid Fund;Direct;Growth;N.A.;31-Dec-2026\n')
+junk = os.path.join(tmp, 'notes.txt'); open(junk, 'w').write('hello\nworld\n')
+
+with sync_playwright() as p:
+    b = launch(p)
+    ctx = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2, is_mobile=True, has_touch=True, timezone_id='Asia/Kolkata')
+    pg = ctx.new_page(); errors, reqs = [], []
+    pg.on('pageerror', lambda e: errors.append(str(e))); pg.on('request', lambda r: reqs.append(r.url))
+    pg.clock.install(time='2027-01-10T20:00:00+05:30')
+    pg.goto(URL); pg.wait_for_timeout(200)
+    pg.fill('#u-w', '80'); pg.fill('#u-gl', '70'); pg.fill('#u-gh', '73'); pg.fill('#u-gd', '2027-06-30'); pg.click('#setupForm .cta'); pg.wait_for_timeout(100)
+
+    # Look: default Aurora, theme cycle, swatches, calm, liquid tab bar
+    check(pg.evaluate("document.documentElement.dataset.theme") == 'aurora', 'Aurora is the default theme')
+    check(pg.locator('.lq').count() == 1 and '0' in pg.inner_text('.lq'), 'Today shows the liquid habit circle')
+    pg.click('[data-theme-cycle]'); pg.wait_for_timeout(80)
+    check(pg.evaluate("document.documentElement.dataset.theme") == 'ember', 'tapping AURA switches to the next theme')
+    pg.goto(URL + '#more'); pg.wait_for_timeout(120)
+    pg.click('[data-theme-set=sakura]'); pg.wait_for_timeout(80)
+    check(pg.evaluate("document.documentElement.dataset.theme") == 'sakura' and pg.evaluate("window.__aura.S.settings.theme") == 'sakura', 'theme swatch saves Sakura')
+    pg.click('[data-sw=calm]'); pg.wait_for_timeout(200)
+    check(pg.evaluate("document.documentElement.classList.contains('calm')") and pg.get_attribute('[data-sw=calm]', 'aria-checked') == 'true', 'Calm motion switch works')
+    pg.click('[data-sw=calm]'); pg.wait_for_timeout(100)
+    check(pg.locator('a[href="#learn"]').count() >= 1, 'Learn is reachable from More')
+    lens = pg.evaluate("getComputedStyle(document.getElementById('lens')).transform")
+    check(lens not in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), f'tab lens sits under More ({lens})')
+
+    # habits: confetti when the last habit is ticked
+    pg.goto(URL + '#today'); pg.wait_for_timeout(100)
+    ids = pg.evaluate("window.__aura.S.settings.habits.map(h => h.id)")
+    for i in ids[:-1]: pg.click(f'[data-habit="{i}"]'); pg.wait_for_timeout(30)
+    check(pg.locator('#confetti').count() == 0, 'no confetti before the day is full')
+    pg.click(f'[data-habit="{ids[-1]}"]'); pg.wait_for_timeout(120)
+    check(pg.locator('#confetti').count() == 1, 'confetti when every habit is done')
+    check(pg.locator(f'[data-habit="{ids[-1]}"].draw svg').count() == 1, 'ticked chip draws its check')
+    pg.wait_for_timeout(1500)
+    check(pg.evaluate("document.getElementById('lqg').style.transform") == 'translateY(22px)', 'liquid rises to full')
+
+    # Money: hidden amounts
+    pg.goto(URL + '#money'); pg.wait_for_timeout(150)
+    pg.click('[data-my=budget]'); pg.fill('#bd-inc', '90000'); pg.fill('#bd-0', '8000'); pg.fill('#bd-1', '3000'); pg.click('#bd-go'); pg.wait_for_timeout(80)
+    body = pg.inner_text('#view')
+    check('90,000' not in body and '₹ ••••' in body, 'income hidden by default')
+    check('₹11,000' in body, 'budget total shows (₹11,000)')
+    pg.click('[data-mo=exp]'); pg.fill('#ex-a', '7000'); pg.click('#ex-go'); pg.wait_for_timeout(80)
+    check('Groceries' in pg.inner_text('#view') and pg.locator('.bar i.warn').count() >= 1, 'category past 80% turns amber')
+    pg.click('[data-sw=reveal]'); pg.wait_for_timeout(250)
+    body = pg.inner_text('#view')
+    check('₹90,000' in body and pg.get_attribute('[data-sw=reveal]', 'aria-checked') == 'true', 'switch reveals income')
+    check('92%' in body, 'savings so far 92% ((90000-7000)/90000)')
+    pg.goto(URL + '#today'); pg.wait_for_timeout(60); pg.goto(URL + '#money'); pg.wait_for_timeout(100)
+    check('₹90,000' not in pg.inner_text('#view'), 'amounts hide again after leaving Money')
+
+    # bills
+    pg.click('[data-my=bill]'); pg.click('#bl-go'); check(pg.is_visible('#bl-err'), 'bill needs name, amount, day')
+    pg.fill('#bl-n', 'Rent'); pg.fill('#bl-a', '15000'); pg.fill('#bl-d', '5'); pg.click('#bl-go'); pg.wait_for_timeout(80)
+    check('overdue by 5 days' in pg.inner_text('#view'), 'bill due on the 5th shows overdue on the 10th')
+    pg.click('[data-my=paid]'); pg.wait_for_timeout(80)
+    check('Paid ✓' in pg.inner_text('#view') and pg.evaluate("window.__aura.expMonth('2027-01').some(x => x.billId && x.amt === 15000)"), 'Mark paid logs the rent expense')
+
+    # holdings
+    pg.click('.ghost[data-my=hold]'); pg.click('[data-seg=it] [data-v="Stock/ETF"]'); pg.fill('#iv-n', 'Nifty ETF'); pg.fill('#iv-i', '2700'); pg.click('#iv-go')
+    check(pg.is_visible('#iv-err'), 'stock needs units and symbol')
+    pg.fill('#iv-u', '10'); pg.fill('#iv-s', 'niftybees'); pg.click('#iv-go'); pg.wait_for_timeout(60)
+    pg.click('.ghost[data-my=hold]'); pg.click('[data-seg=it] [data-v="Stock/ETF"]'); pg.fill('#iv-n', 'Test Co'); pg.fill('#iv-u', '5'); pg.fill('#iv-s', 'TESTCO'); pg.fill('#iv-i', '450'); pg.click('#iv-go'); pg.wait_for_timeout(60)
+    pg.click('.ghost[data-my=hold]'); pg.fill('#iv-n', 'Flexi fund'); pg.fill('#iv-c', '999001'); pg.fill('#iv-u', '100'); pg.fill('#iv-i', '8000'); pg.fill('#iv-sip', '2000'); pg.fill('#iv-sd', '5'); pg.click('#iv-go'); pg.wait_for_timeout(60)
+    pg.click('.ghost[data-my=hold]'); pg.click('[data-seg=it] [data-v="Mutual fund"]'); pg.fill('#iv-n', 'Unknown fund'); pg.fill('#iv-c', '123'); pg.fill('#iv-u', '1'); pg.click('#iv-go'); pg.wait_for_timeout(60)
+    pg.click('.ghost[data-my=hold]'); pg.click('[data-seg=it] [data-v="Cash/bank"]'); pg.fill('#iv-n', 'Savings account'); pg.fill('#iv-v', '50000'); pg.click('#iv-go'); pg.wait_for_timeout(60)
+    check(pg.evaluate("window.__aura.invTotals().val") == 2700 + 450 + 8000 + 50000, 'before prices, values fall back to amount invested')
+
+    # price files
+    pg.set_input_files('#pxfile', zp); pg.wait_for_timeout(400)
+    t = pg.inner_text('#panel')
+    check('NSE prices loaded' in t and 'Nifty ETF' in t and 'Test Co' in t, f'NSE UDiFF zip read and matched ({t[:120]})')
+    pg.click('#panel [data-close]')
+    px = pg.evaluate("window.__aura.S.settings.px")
+    vals = sorted(round(v['p'], 2) for v in px.values())
+    check(vals == [100.0, 281.5], f'EQ series preferred over BE, quoted commas handled ({vals})')
+    check(len(px) == 2, 'only held prices are stored')
+    pg.set_input_files('#pxfile', amfi); pg.wait_for_timeout(300)
+    t = pg.inner_text('#panel')
+    check('Mutual fund NAVs loaded' in t and 'Flexi fund' in t and 'Not found: Unknown fund' in t, 'AMFI NAVAll.txt (new 8-column layout) read')
+    pg.click('#panel [data-close]')
+    v = pg.evaluate("window.__aura.invTotals().val")
+    check(abs(v - (2815 + 500 + 8543.21 + 0 + 50000)) < 0.01, f'net worth uses file prices ({v})')
+    pg.set_input_files('#pxfile', old); pg.wait_for_timeout(300); pg.click('#panel [data-close]')
+    check(abs(pg.evaluate("window.__aura.hVal(window.__aura.S.settings.inv[0])") - 2800) < 0.01, 'older NSE column names (SYMBOL, CLOSE_PRICE) also read')
+    pg.set_input_files('#pxfile', junk); pg.wait_for_timeout(200)
+    check('Not a price file' in pg.inner_text('#panel'), 'a random file is refused politely'); pg.click('#panel [data-close]')
+    check(pg.locator('.alloc i').count() == 3, 'allocation bar by type')
+    check('₹ ••••' in pg.inner_text('#view') and '50,000' not in pg.inner_text('#view'), 'investment values hidden by default')
+    check('%' in pg.inner_text('.card:has(.alloc)'), 'gain and allocation percentages stay visible')
+    pg.screenshot(path=f'{SHOTS}/money.png', full_page=True)
+    pg.set_viewport_size({'width': 360, 'height': 780}); pg.wait_for_timeout(80)
+    check(pg.evaluate(CUT), 'Money fits a 360px screen')
+    pg.click('[data-sw=reveal]'); pg.wait_for_timeout(200)
+    check(pg.evaluate(CUT), 'Money fits 360px with amounts showing')
+    pg.screenshot(path=f'{SHOTS}/money-open.png', full_page=True)
+    pg.goto(URL + '#today'); pg.wait_for_timeout(200)
+    check(pg.evaluate(CUT), 'Today fits 360px with the hero')
+    pg.screenshot(path=f'{SHOTS}/today-sakura.png')
+
+    ext = [u for u in reqs if not u.startswith(('file://', 'data:', 'blob:'))]
+    check(not ext, f'zero network requests ({ext})')
+    check(not errors, f'no JS errors {errors}')
+    b.close()
+print('\n%d failure(s)' % len(fails)); sys.exit(1 if fails else 0)
