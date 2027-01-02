@@ -55,3 +55,9 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 ### Parked
 - Old binary .xls and PDF statements: user exports CSV/xlsx instead (message shown in app)
 - Broker tradebook CSV import (to fill holdings and exact XIRR) — not built
+
+## 2 Jan 2027 (evening) — interactions from the Mintday reference (own code)
+- [x] Daily rhythm card: last 7 days of spend as bars, tap a day to see its amount (count-up) and purchases, week arrows
+- [x] Savings goals: 10-block progress, +₹1k/+₹3k/+₹5k chips, coin drops into the block, On track/Behind/Done chip, confetti when reached
+- [x] Category emoji on expense rows; Mint light theme (5th theme) with pastel tinted cards
+- [x] Tests added; sw cache aura-v10

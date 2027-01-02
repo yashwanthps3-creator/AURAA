@@ -180,6 +180,32 @@ with sync_playwright() as p:
     check(pg.evaluate(CUT), 'Money with bank expenses fits 360px')
     check(pg.evaluate("window.__aura.parseDate('31-Dec-2026')") == '2026-12-31' and pg.evaluate("window.__aura.parseDate('5/1/27')") == '2027-01-05', 'date formats dd-Mon-yyyy and d/m/yy')
 
+    # daily rhythm, goals, Mint theme
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.goto(URL + '#money'); pg.wait_for_timeout(150)
+    check(pg.locator('.rhy .rb').count() == 7, 'daily rhythm shows 7 days')
+    pg.click('.rb[data-d="2027-01-06"]'); pg.wait_for_timeout(800)
+    check(pg.inner_text('#rhy-amt') == '₹2,999' and pg.get_attribute('.rb[data-d="2027-01-06"]', 'aria-pressed') == 'true', 'tapping a day shows its spend (₹2,999 on 6 Jan)')
+    pg.click('[data-my=rwk][data-v="-1"]'); pg.wait_for_timeout(100)
+    check(pg.locator('.rb[data-d="2027-01-03"]').count() == 1 and pg.locator('.rb[data-d="2027-01-10"]').count() == 0, 'previous week')
+    pg.click('[data-my=rwk][data-v="1"]'); pg.wait_for_timeout(100)
+    pg.click('button.ghost[data-my=goal]'); pg.click('#gl-go'); check(pg.is_visible('#gl-err'), 'goal needs name and target')
+    pg.fill('#gl-n', 'Camera fund'); pg.fill('#gl-t', '60000'); pg.fill('#gl-s', '36000'); pg.fill('#gl-b', '2027-12-31'); pg.click('#gl-go'); pg.wait_for_timeout(100)
+    check(pg.locator('[data-goal] .blocks i.f').count() == 6, '60% saved fills 6 of 10 blocks')
+    check(pg.inner_text('[data-goal] .st') == 'On track', 'goal ahead of pace shows On track')
+    pg.click('[data-goal] [data-my=gadd][data-a="5000"]'); pg.wait_for_timeout(120)
+    check(pg.locator('.coin').count() == 1, 'coin drops into the goal')
+    pg.wait_for_timeout(900)
+    g = pg.evaluate("window.__aura.S.settings.goals[0]")
+    check(g['saved'] == 41000 and pg.locator('[data-goal] .blocks i.pt').count() == 1, 'goal saved ₹41,000 with a part-filled block')
+    check(pg.evaluate("window.__aura.goalState({saved:100,target:1000,start:'2026-01-10',by:'2027-07-10'})")[0] == 'Behind', 'goal behind pace shows Behind')
+    check(pg.evaluate(CUT.replace('360', '390').replace('361', '391')), 'rhythm and goals fit (390)')
+    pg.goto(URL + '#more'); pg.wait_for_timeout(80); pg.click('[data-theme-set=mint]'); pg.wait_for_timeout(100)
+    check(pg.evaluate("document.documentElement.dataset.theme") == 'mint' and pg.evaluate("getComputedStyle(document.documentElement).colorScheme") == 'light', 'Mint light theme')
+    for t in ['today', 'food', 'train', 'focus', 'money', 'more']:
+        pg.goto(URL + '#' + t); pg.wait_for_timeout(700); pg.screenshot(path=f'{SHOTS}/mint-{t}.png', full_page=(t == 'money'))
+    pg.set_viewport_size({'width': 360, 'height': 780}); pg.wait_for_timeout(80)
+    check(pg.evaluate(CUT), 'Money fits 360px in Mint')
+
     ext = [u for u in reqs if not u.startswith(('file://', 'data:', 'blob:'))]
     check(not ext, f'zero network requests ({ext})')
     check(not errors, f'no JS errors {errors}')
