@@ -46,3 +46,12 @@ PRIVATE BY DESIGN: no AI, no cloud, zero network calls from app code; data only 
 ### Parked (needs Yashwanth)
 - XIRR for SIPs needs purchase dates; not built.
 - Separate scheduled market task (NSE/AMFI pull + rule-based scan) needs hosts allowed in claude.ai settings and a private repo.
+
+## 2 Jan 2027 (later) — XIRR, bank statements
+- [x] "First invested on" date per holding; XIRR per holding and for the portfolio (SIP dates generated monthly, so approximate); hidden under 30 days
+- [x] Bank statement import on the phone: CSV, .xlsx, and HTML tables saved as .xls; finds Date/Narration/Withdrawal or Amount+Dr/Cr columns by name; auto category by merchant words; leaves out investments, card bills and self transfers; skips credits; de-duplicates; strips long reference numbers from notes
+- [x] Tap any expense to change category or delete; "Show all" for the month
+- [x] Tests in test_money.py; sw cache aura-v9
+### Parked
+- Old binary .xls and PDF statements: user exports CSV/xlsx instead (message shown in app)
+- Broker tradebook CSV import (to fill holdings and exact XIRR) — not built

@@ -965,7 +965,7 @@ function viewMoney() {
   const bills = (s.bills || []).map(b => ({...b, ...billState(b)})).sort((a, b) => (a.paid - b.paid) || a.n - b.n);
   const T = invTotals(), byType = INV_T.map((t, i) => [t, T.inv.filter(h => h.type === t).reduce((a, h) => a + hVal(h), 0), INV_C[i]]).filter(x => x[1] > 0);
   const efHave = T.inv.filter(h => h.type === 'Cash/bank' || h.type === 'FD/RD').reduce((a, h) => a + hVal(h), 0), efNeed = (s.efMonths || 6) * avgMonthSpend();
-  const recent = cur.slice().sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 6), pl = s.pxLast || {};
+  const allCur = cur.slice().sort((a, b) => a.date < b.date ? 1 : -1), recent = UI.allExp ? allCur : allCur.slice(0, 6), pl = s.pxLast || {}, px2 = portXirr();
   const bar = (v, lim) => { const p = lim ? v / lim * 100 : 0; return `<div class="bar"><i class="${p > 100 ? 'over' : p >= 80 ? 'warn' : ''}" style="width:${Math.min(100, p)}%"></i></div>`; };
   const month = new Date(today() + 'T12:00:00').toLocaleDateString('en-IN', {month: 'long'});
   return `<div class="top"><span>${esc(fmtDate(today()))}</span><button class="mark" data-theme-cycle aria-label="Switch theme">AURA</button></div>
@@ -976,10 +976,10 @@ function viewMoney() {
     <div style="margin-top:6px"><span class="big">${inr(spent)}</span>${budTot ? `<span class="unit">of ${inr(budTot)}</span>` : ''}</div>
     ${budTot ? bar(spent, budTot) + `<p class="small" style="margin:8px 0 0">${left > 0 ? 'About ' + inr(left / dleft) + ' a day for the next ' + dleft + ' day' + (dleft === 1 ? '' : 's') + '.' : 'This month\'s budget is used up.'}</p>` : '<p class="small" style="margin:8px 0 0">Set a monthly budget to see how much is left per day.</p>'}
     <div class="two" style="margin-top:12px"><div><div class="small">Income</div><b style="font-weight:500">${inc ? M(inc) : '—'}</b></div><div><div class="small">Saved so far</div><b style="font-weight:500">${rate == null ? '—' : UI.reveal ? `<span class="amt">${rate}%</span>` : '<span class="amt hid">••%</span>'}</b></div></div>
-    <button class="cta" data-mo="exp">Add expense</button><button class="ghost" data-my="budget">Income and budgets</button>
+    <button class="cta" data-mo="exp">Add expense</button><button class="ghost" data-my="bank">Import bank statement</button><input type="file" id="bkfile" accept=".csv,.xlsx,.xls,.txt" hidden><button class="ghost" data-my="budget">Income and budgets</button>
   </div>
   ${byCat.length ? `<h2>By category</h2><div class="card">${byCat.map(([c, v, l]) => `<div class="row small" style="margin-top:8px"><span style="color:var(--ink)">${esc(c)}</span><span>${inr(v)}${l ? ' / ' + inr(l) : ''}</span></div>${bar(v, l || spent)}`).join('')}</div>` : ''}
-  ${recent.length ? `<h2>Recent</h2><div class="card"><ul class="list">${recent.map(x => `<li><span>${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}<br><span class="small">${esc(fmtDate(x.date))}</span></span><span>${inr(x.amt)} <button class="btn" style="margin-left:6px" data-mo="delexp" data-id="${esc(x.id)}" aria-label="Delete expense">Delete</button></span></li>`).join('')}</ul></div>` : ''}
+  ${recent.length ? `<h2>This month</h2><div class="card"><ul class="list">${recent.map(x => `<li><button class="tap" style="padding:0;text-align:left;flex:1;min-width:0" data-my="recat" data-id="${esc(x.id)}">${esc(x.cat)}${x.note ? ' · ' + esc(x.note) : ''}<br><span class="small">${esc(fmtDate(x.date))}${x.src === 'bank' ? ' · bank' : ''}</span></button><span>${inr(x.amt)}</span></li>`).join('')}</ul>${allCur.length > 6 ? `<button class="ghost" data-my="allexp">${UI.allExp ? 'Show fewer' : 'Show all ' + allCur.length}</button>` : ''}<p class="small" style="margin:8px 0 0">Tap an expense to change its category or delete it.</p></div>` : ''}
   <h2>Bills</h2>
   <div class="card">${bills.length ? `<ul class="list">${bills.map(b => `<li><span>${esc(b.name)}<br><span class="small">${inr(b.amt)} · ${b.paid ? 'paid this month' : b.n === 0 ? 'due today' : b.n > 0 ? 'due in ' + b.n + ' day' + (b.n === 1 ? '' : 's') : 'overdue by ' + (-b.n) + ' day' + (b.n === -1 ? '' : 's')}</span></span>${b.paid ? '<span class="gold">Paid ✓</span>' : `<button class="btn gold" data-my="paid" data-id="${esc(b.id)}">Mark paid</button>`}</li>`).join('')}</ul>` : '<p class="small" style="margin:0">Rent, EMI, phone, subscriptions. One tap marks a bill paid and logs the expense.</p>'}
     <button class="ghost" data-my="bill">${bills.length ? 'Add or remove bills' : 'Add a bill'}</button></div>
@@ -987,10 +987,10 @@ function viewMoney() {
   <div class="card">
     <div class="row"><span class="small">Net worth</span><span class="small">${[pl.NSE ? 'NSE ' + esc(pl.NSE) : '', pl.AMFI ? 'NAV ' + esc(pl.AMFI) : ''].filter(Boolean).join(' · ')}</span></div>
     <div class="big" style="margin-top:6px">${T.inv.length ? M(T.val) : '—'}</div>
-    ${T.inv.length ? `<div class="row small" style="margin-top:6px"><span>Invested ${M(T.cost)}</span><span class="${T.gain >= 0 ? 'green' : 'red'}">${UI.reveal ? (T.gain >= 0 ? '+' : '−') + inr(Math.abs(T.gain)) + ' · ' : ''}${T.cost ? (T.gain >= 0 ? '+' : '−') + Math.abs(T.gain / T.cost * 100).toFixed(1) + '%' : ''}</span></div>` : ''}
+    ${T.inv.length ? `<div class="row small" style="margin-top:6px"><span>Invested ${M(T.cost)}</span><span class="${T.gain >= 0 ? 'green' : 'red'}">${UI.reveal ? (T.gain >= 0 ? '+' : '−') + inr(Math.abs(T.gain)) + ' · ' : ''}${T.cost ? (T.gain >= 0 ? '+' : '−') + Math.abs(T.gain / T.cost * 100).toFixed(1) + '%' : ''}</span></div>${px2 != null ? `<p class="small" style="margin:4px 0 0">XIRR ${pctTxt(px2)} a year (approx., from your start dates and SIPs)</p>` : ''}` : ''}
     ${byType.length && T.val > 0 ? `<div class="alloc">${byType.map(([t, v, c]) => `<i style="width:${v / T.val * 100}%;background:${c}"></i>`).join('')}</div><div class="small" style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px 12px">${byType.map(([t, v, c]) => `<span><span class="dot" style="background:${c}"></span>${esc(t)} ${Math.round(v / T.val * 100)}%</span>`).join('')}</div>` : ''}
-    ${T.inv.length ? `<ul class="list" style="margin-top:8px">${T.inv.map(h => { const v = hVal(h), g = h.cost ? (v - h.cost) / h.cost * 100 : null, px = (s.px || {})[h.id];
-      return `<li><button class="tap" style="padding:0;text-align:left" data-my="hold" data-id="${esc(h.id)}">${esc(h.name)}<br><span class="small">${esc(h.type)}${h.sip ? ' · SIP on day ' + h.sipDay : ''}${MARKET(h.type) ? (px ? ' · ' + inr2(px.p) : ' · no price yet') : ''}</span></button><span style="text-align:right">${M(v)}${g == null ? '' : `<br><span class="small ${g >= 0 ? 'green' : 'red'}">${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%</span>`}</span></li>`; }).join('')}</ul>` : '<p class="small">Add stocks, mutual funds, FDs, PF, gold and bank balances. Values stay on this phone.</p>'}
+    ${T.inv.length ? `<ul class="list" style="margin-top:8px">${T.inv.map(h => { const v = hVal(h), g = h.cost ? (v - h.cost) / h.cost * 100 : null, px = (s.px || {})[h.id], xr = hXirr(h);
+      return `<li><button class="tap" style="padding:0;text-align:left" data-my="hold" data-id="${esc(h.id)}">${esc(h.name)}<br><span class="small">${esc(h.type)}${h.sip ? ' · SIP on day ' + h.sipDay : ''}${MARKET(h.type) ? (px ? ' · ' + inr2(px.p) : ' · no price yet') : ''}</span></button><span style="text-align:right">${M(v)}${g == null ? '' : `<br><span class="small ${g >= 0 ? 'green' : 'red'}">${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%${xr != null ? ' · XIRR ' + pctTxt(xr) : ''}</span>`}</span></li>`; }).join('')}</ul>` : '<p class="small">Add stocks, mutual funds, FDs, PF, gold and bank balances. Values stay on this phone.</p>'}
     <button class="ghost" data-my="hold">Add investment</button>
     <button class="ghost" data-my="pxpick">Load price file (NSE or AMFI)</button><input type="file" id="pxfile" accept=".zip,.csv,.txt" hidden>
     <p class="small" style="margin:8px 0 0"><b>Stocks:</b> nseindia.com → All Reports → Capital Market → Daily Reports → the bhavcopy zip. <b>Mutual funds:</b> amfiindia.com → NAV Download → Complete NAV Report. AURA reads the file on this phone and keeps only the prices of what you hold.</p>
@@ -1044,6 +1044,7 @@ function sheetHolding(id) {
     <div data-f="code"><label class="f" for="iv-c">AMFI scheme code (or ISIN)</label><input class="in" id="iv-c" inputmode="text" placeholder="From your statement or the AMFI file" value="${esc(h ? h.code || '' : '')}"></div>
     <div class="two"><div data-f="units"><label class="f" for="iv-u">Units / shares</label><input class="in" id="iv-u" type="number" step="any" inputmode="decimal" value="${num(h && h.units)}"></div>
       <div><label class="f" for="iv-i">Amount invested (₹)</label><input class="in" id="iv-i" type="number" inputmode="numeric" value="${num(h && h.cost)}"></div></div>
+    <label class="f" for="iv-since">First invested on (optional, for XIRR)</label><input class="in" id="iv-since" type="date" max="${today()}" value="${esc(h ? h.since || '' : '')}">
     <div data-f="val"><label class="f" for="iv-v">Current value or balance (₹)</label><input class="in" id="iv-v" type="number" inputmode="numeric" value="${num(h && h.val)}"></div>
     <div class="two" data-f="sip"><div><label class="f" for="iv-sip">SIP a month (₹, optional)</label><input class="in" id="iv-sip" type="number" inputmode="numeric" value="${num(h && h.sip)}"></div><div><label class="f" for="iv-sd">SIP day</label><input class="in" id="iv-sd" type="number" inputmode="numeric" min="1" max="28" value="${num(h && h.sipDay)}"></div></div>
     <p class="small red" id="iv-err" hidden></p><button class="cta" id="iv-go">Save</button>${h ? '<button class="ghost red" id="iv-del">Delete</button>' : ''}`, p => {
@@ -1058,14 +1059,14 @@ function sheetHolding(id) {
       const list = s.inv || (s.inv = []), x = h || {id: 'i' + Date.now().toString(36)};
       if (h && (h.sym !== up(g('#iv-s')) || h.code !== g('#iv-c') || h.type !== t) && s.px) delete s.px[x.id];
       Object.assign(x, {type: t, name: n.slice(0, 60), cost: Math.round(cost), units: MARKET(t) ? units : null, sym: t === 'Stock/ETF' ? up(g('#iv-s')) : '', code: t === 'Mutual fund' ? g('#iv-c') : '',
-        val: MARKET(t) ? null : val, sip: t === 'Mutual fund' && sip > 0 ? Math.round(sip) : null, sipDay: t === 'Mutual fund' && sip > 0 ? sd : null});
+        since: /^\d{4}-\d{2}-\d{2}$/.test(g('#iv-since')) && g('#iv-since') <= today() ? g('#iv-since') : null, val: MARKET(t) ? null : val, sip: t === 'Mutual fund' && sip > 0 ? Math.round(sip) : null, sipDay: t === 'Mutual fund' && sip > 0 ? sd : null});
       if (!h) list.push(x); saveSettings(); closeSheet(); render(); toast('Saved');
     });
     const del = p.querySelector('#iv-del'); if (del) del.addEventListener('click', () => { s.inv = s.inv.filter(x => x.id !== id); if (s.px) delete s.px[id]; saveSettings(); closeSheet(); render(); });
   });
 }
 /* price files: NSE bhavcopy (zip or csv, old or new column names) and AMFI NAVAll.txt. Read here, nothing is sent. */
-async function unzipText(buf) {
+async function unzipText(buf, want) {
   const v = new DataView(buf); let e = -1;
   for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (v.getUint32(i, true) === 0x06054b50) { e = i; break; }
   if (e < 0) throw new Error('not a zip');
@@ -1073,7 +1074,7 @@ async function unzipText(buf) {
   for (let k = 0, n = v.getUint16(e + 10, true); k < n && v.getUint32(p, true) === 0x02014b50; k++) {
     const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true), xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), lo = v.getUint32(p + 42, true);
     const name = new TextDecoder().decode(new Uint8Array(buf, p + 46, nl));
-    if (/\.(csv|txt)$/i.test(name)) {
+    if (want ? want.test(name) : /\.(csv|txt)$/i.test(name)) {
       const data = new Uint8Array(buf, lo + 30 + v.getUint16(lo + 26, true) + v.getUint16(lo + 28, true), size);
       if (method === 0) return new TextDecoder().decode(data);
       if (method === 8) return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
@@ -1125,6 +1126,119 @@ async function importPrices(file) {
     ${!hit.length && !miss.length ? `<p class="small">Add your ${r.src === 'NSE' ? 'stocks and ETFs' : 'mutual funds'} under Investments, then load the file again.</p>` : ''}
     <button class="cta" data-close>Done</button>`);
 }
+/* XIRR from "first invested on" + SIP. Approximate when SIP dates are generated. */
+function hFlows(h) {
+  if (!h.since || !/^\d{4}-\d{2}-\d{2}$/.test(h.since) || h.since > today()) return null;
+  const out = [], end = today();
+  if (h.sip && h.sipDay) {
+    let y = Number(h.since.slice(0, 4)), m = Number(h.since.slice(5, 7)) - 1; if (Number(h.since.slice(8, 10)) > h.sipDay) m++;
+    for (;;) { const d = dstr(new Date(y, m, h.sipDay, 12)); if (d > end) break; out.push({d, a: -h.sip}); m++; }
+    const sum = out.length * h.sip; if ((h.cost || 0) > sum) out.unshift({d: h.since, a: -((h.cost || 0) - sum)});
+  } else if (h.cost > 0) out.push({d: h.since, a: -h.cost});
+  return out.length ? out : null;
+}
+function xirr(flows) {
+  flows = flows.slice().sort((a, b) => a.d < b.d ? -1 : 1);
+  if (flows.length < 2 || !flows.some(f => f.a < 0) || !flows.some(f => f.a > 0)) return null;
+  const t0 = Date.parse(flows[0].d), yr = f => (Date.parse(f.d) - t0) / 31536e6;
+  if (yr(flows[flows.length - 1]) < 30 / 365) return null; // too short to annualise
+  const npv = r => flows.reduce((s, x) => s + x.a / Math.pow(1 + r, yr(x)), 0);
+  let lo = -0.99, hi = 10, flo = npv(lo); if (flo * npv(hi) > 0) return null;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2, fm = npv(mid); if (Math.abs(fm) < 1e-7) return mid; if (flo * fm < 0) hi = mid; else { lo = mid; flo = fm; } }
+  return (lo + hi) / 2;
+}
+const hXirr = h => { const f = hFlows(h); return f ? xirr(f.concat([{d: today(), a: hVal(h)}])) : null; };
+function portXirr() { const hs = (S.settings.inv || []).filter(h => hFlows(h)); if (!hs.length) return null; return xirr(hs.flatMap(hFlows).concat([{d: today(), a: hs.reduce((a, h) => a + hVal(h), 0)}])); }
+const pctTxt = r => (r >= 0 ? '+' : '−') + Math.abs(r * 100).toFixed(1) + '%';
+
+/* ---------- bank statement import: CSV, Excel .xlsx, or the HTML tables some banks save as .xls. Read here, nothing is sent. ---------- */
+const CAT_RULES = [
+  ['SKIP', /zerodha|groww|upstox|kuvera|paytm money|indian clearing|iccl|nse clearing|bse star|mutual fund|\bmf\b|\bsip\b|ppf|\bnps\b|rd inst|fd book|self transfer|own account|credit card|card bill|cc payment|\bcred\b/],
+  ['Groceries', /bigbasket|blinkit|zepto|dmart|d mart|instamart|grocer|supermarket|jiomart|reliance fresh|more retail|nature.?s basket|milk|vegetable|meat|chicken/],
+  ['Eating out', /swiggy|zomato|restaurant|cafe|eatsure|domino|mcdonald|kfc|starbucks|pizza|burger|biryani|bakery|tea|hotel/],
+  ['Transport', /uber|\bola\b|rapido|metro|irctc|petrol|fuel|hpcl|bpcl|iocl|indian oil|shell|fastag|redbus|parking|namma yatri/],
+  ['Bills', /electricity|tneb|tangedco|airtel|\bjio\b|vodafone|bsnl|broadband|fibernet|\bact\b|gas|water|dth|tata play|\bemi\b|loan|insurance|\blic\b|premium|rent|maintenance|recharge/],
+  ['Shopping', /amazon|flipkart|myntra|ajio|meesho|nykaa|croma|reliance digital|decathlon|ikea|lifestyle|trends/],
+  ['Health', /pharma|apollo|medplus|hospital|clinic|diagnos|\blab\b|1mg|netmeds|doctor|dental|gym|cult/],
+  ['Fun', /netflix|spotify|hotstar|prime video|bookmyshow|pvr|inox|youtube|steam|playstation/],
+];
+const guessCat = t => { const x = ' ' + t.toLowerCase() + ' '; const r = CAT_RULES.find(([, re]) => re.test(x)); return r ? r[0] : 'Other'; };
+const cleanNote = t => String(t).replace(/\d{6,}/g, '').replace(/[\/@]+/g, ' ').replace(/\b(upi|neft|imps|rtgs|pos|ach|txn|ref|dr|cr|to|by|transfer)\b/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 32);
+const MON = {jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12};
+function parseDate(v) {
+  v = String(v || '').trim(); let m;
+  if (/^\d{5}(\.\d+)?$/.test(v)) return dstr(new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 864e5 + 432e5)); // Excel serial
+  if ((m = v.match(/^(\d{4})-(\d{2})-(\d{2})/))) return m[1] + '-' + m[2] + '-' + m[3];
+  if ((m = v.match(/^(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{2,4})/))) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + pad(Number(m[2])) + '-' + pad(Number(m[1])); }
+  if ((m = v.match(/^(\d{1,2})[\/\-. ]([A-Za-z]{3})[A-Za-z]*[\/\-., ]+(\d{2,4})/)) && MON[m[2].toLowerCase()]) { const y = m[3].length === 2 ? '20' + m[3] : m[3]; return y + '-' + pad(MON[m[2].toLowerCase()]) + '-' + pad(Number(m[1])); }
+  return null;
+}
+const money = v => { const s = String(v == null ? '' : v).replace(/[₹,\s]|INR|Rs\.?/gi, ''); if (!s || s === '-') return 0; const n = parseFloat(s.replace(/^\((.*)\)$/, '-$1')); return isFinite(n) ? n : 0; };
+async function xlsxRows(buf) {
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  let ss = []; try { ss = [...xml(await unzipText(buf, /^xl\/sharedStrings\.xml$/)).getElementsByTagName('si')].map(si => [...si.getElementsByTagName('t')].map(t => t.textContent).join('')); } catch (e) {}
+  const doc = xml(await unzipText(buf, /^xl\/worksheets\/sheet1\.xml$/)), col = r => { let n = 0; for (const ch of r.replace(/\d+/g, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  return [...doc.getElementsByTagName('row')].map(row => { const out = []; [...row.getElementsByTagName('c')].forEach(c => { const v = c.getElementsByTagName('v')[0], t = c.getAttribute('t'); out[col(c.getAttribute('r') || 'A')] = t === 's' ? ss[Number(v && v.textContent)] || '' : t === 'inlineStr' ? c.textContent : v ? v.textContent : ''; }); return Array.from(out, x => x == null ? '' : String(x).trim()); });
+}
+function bankTxns(rows) {
+  let hi = -1, c = {};
+  for (let i = 0; i < Math.min(rows.length, 60) && hi < 0; i++) {
+    const h = rows[i].map(x => String(x).toLowerCase().replace(/\s+/g, ' ').trim()), f = re => h.findIndex(x => re.test(x));
+    const iD = h.findIndex(x => /^(txn |tran |transaction |posting |value )?date\b|date$/.test(x) && !/value/.test(x)), iV = f(/value date/), iN = f(/narration|description|particulars|remarks|details/);
+    const iW = f(/withdraw|debit|^dr\b(?!.*cr)|dr amount|amount \(dr/), iC = f(/deposit|credit|^cr\b(?!.*dr)|cr amount|amount \(cr/), iA = f(/^(transaction )?amount/), iT = f(/dr ?\/ ?cr|cr ?\/ ?dr|^type$/);
+    if ((iD >= 0 || iV >= 0) && iN >= 0 && (iW >= 0 || iA >= 0)) { hi = i; c = {iD: iD >= 0 ? iD : iV, iN, iW, iC, iA, iT}; }
+  }
+  if (hi < 0) return null;
+  const out = [];
+  for (const r of rows.slice(hi + 1)) {
+    const d = parseDate(r[c.iD]); if (!d) continue; const note = String(r[c.iN] || '');
+    let dr = 0, cr = 0;
+    if (c.iW >= 0) { dr = Math.abs(money(r[c.iW])); cr = c.iC >= 0 ? Math.abs(money(r[c.iC])) : 0; }
+    else { const a = money(r[c.iA]), t = String(r[c.iT] || '').toLowerCase(); if (c.iT >= 0 ? /^d/.test(t) : a < 0) dr = Math.abs(a); else cr = Math.abs(a); }
+    if (dr > 0 || cr > 0) out.push({d, note, dr, cr});
+  }
+  return out;
+}
+async function importBank(file) {
+  let rows;
+  try {
+    const buf = await file.arrayBuffer(), u = new Uint8Array(buf.slice(0, 8));
+    if (u[0] === 0x50 && u[1] === 0x4b) rows = await xlsxRows(buf);
+    else if (u[0] === 0xd0 && u[1] === 0xcf) { openSheet('<h3>Old Excel format</h3><p>This is an old .xls file, which AURA can\'t read. Open it in Numbers or Google Sheets and export it as CSV or .xlsx, then import that.</p><button class="cta" data-close>OK</button>'); return; }
+    else if (u[0] === 0x25 && u[1] === 0x50) { openSheet('<h3>PDF statement</h3><p>PDFs can\'t be read reliably. In net banking, download the statement as Excel or CSV instead.</p><button class="cta" data-close>OK</button>'); return; }
+    else { const t = new TextDecoder().decode(buf); rows = /<table/i.test(t) ? [...new DOMParser().parseFromString(t, 'text/html').querySelectorAll('tr')].map(tr => [...tr.children].map(td => td.textContent.trim())) : t.split(/\r?\n/).map(l => (l.split('\t').length > 3 ? l.split('\t') : splitCsv(l)).map(x => x.trim())); }
+  } catch (e) { toast("Couldn't open that file"); return; }
+  const tx = bankTxns(rows || []);
+  if (!tx || !tx.length) { openSheet('<h3>No transactions found</h3><p>AURA looks for columns like Date, Narration/Description, and Withdrawal/Debit. Export the statement from net banking as CSV or Excel (.xlsx).</p><button class="cta" data-close>OK</button>'); return; }
+  const have = new Set((S.settings.exp || []).map(x => x.ref).filter(Boolean)), rows2 = [], skipped = [];
+  let dup = 0, income = 0;
+  tx.forEach(t => {
+    if (t.cr > 0) { income += t.cr; return; }
+    const ref = t.d + '|' + Math.round(t.dr * 100) + '|' + t.note.replace(/\s+/g, '').slice(0, 40).toLowerCase();
+    if (have.has(ref)) { dup++; return; } have.add(ref);
+    const cat = guessCat(t.note); (cat === 'SKIP' ? skipped : rows2).push({ref, date: t.d, amt: Math.round(t.dr), cat, note: cleanNote(t.note)});
+  });
+  const span = tx.map(t => t.d).sort(), tot = rows2.reduce((a, x) => a + x.amt, 0), byC = CATS.map(cat => [cat, rows2.filter(x => x.cat === cat).reduce((a, x) => a + x.amt, 0)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+  openSheet(`<h3>Bank statement</h3><p class="small">${esc(fmtDate(span[0]))} to ${esc(fmtDate(span[span.length - 1]))} · read on this phone, nothing sent</p>
+    <p><b>${rows2.length}</b> spends, ${inr(tot)}</p>
+    ${byC.length ? `<ul class="list">${byC.map(([k, v]) => `<li><span>${esc(k)}</span><span>${inr(v)}</span></li>`).join('')}</ul>` : ''}
+    <p class="small">${skipped.length ? `Left out ${skipped.length} investment, card-bill or self-transfer payments (${inr(skipped.reduce((a, x) => a + x.amt, 0))}). ` : ''}${dup ? dup + ' already imported. ' : ''}Money received is not counted as spending.${income ? ' Credits in this file: ' + M(income) + '.' : ''} You can change any category later by tapping the expense.</p>
+    ${rows2.length ? `<button class="cta" id="bk-go">Add ${rows2.length} expenses</button>` : ''}<button class="ghost" data-close>Cancel</button>`, p => {
+    const go = p.querySelector('#bk-go'); if (go) go.addEventListener('click', () => {
+      const list = S.settings.exp || (S.settings.exp = []), t0 = Date.now().toString(36);
+      rows2.forEach((x, i) => list.push({id: 'k' + t0 + i, ...x, src: 'bank'})); saveSettings(); closeSheet(); render(); toast(rows2.length + ' expenses added'); });
+  });
+}
+function sheetRecat(id) {
+  const x = (S.settings.exp || []).find(e => e.id === id); if (!x) return;
+  openSheet(`<h3>${inr(x.amt)} · ${esc(fmtDate(x.date))}</h3>${x.note ? `<p class="small">${esc(x.note)}</p>` : ''}<div class="q"><p>Category</p>${seg('rc', CATS, x.cat)}</div>
+    <button class="cta" id="rc-go">Save</button><button class="ghost red" id="rc-del">Delete expense</button>`, p => {
+    wireSegs(p);
+    p.querySelector('#rc-go').addEventListener('click', () => { x.cat = segVal(p, 'rc') || x.cat; saveSettings(); closeSheet(); render(); });
+    p.querySelector('#rc-del').addEventListener('click', () => { S.settings.exp = S.settings.exp.filter(e => e.id !== id); saveSettings(); closeSheet(); render(); });
+  });
+}
+document.addEventListener('change', e => { if (e.target.id === 'bkfile' && e.target.files && e.target.files[0]) { importBank(e.target.files[0]); e.target.value = ''; } });
 document.addEventListener('change', e => { if (e.target.id === 'pxfile' && e.target.files && e.target.files[0]) { importPrices(e.target.files[0]); e.target.value = ''; } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-my]'); if (!b) return; const a = b.dataset.my, s = S.settings;
@@ -1132,6 +1246,9 @@ document.addEventListener('click', e => {
   else if (a === 'bill') sheetBills();
   else if (a === 'hold') sheetHolding(b.dataset.id);
   else if (a === 'pxpick') { const f = $('#pxfile'); if (f) f.click(); }
+  else if (a === 'bank') { const f = $('#bkfile'); if (f) f.click(); }
+  else if (a === 'recat') sheetRecat(b.dataset.id);
+  else if (a === 'allexp') { UI.allExp = !UI.allExp; render(); }
   else if (a === 'paid') { const bl = (s.bills || []).find(x => x.id === b.dataset.id); if (!bl) return; (s.exp || (s.exp = [])).push({id: 'e' + Date.now().toString(36), date: today(), amt: bl.amt, cat: bl.cat || 'Bills', note: bl.name, billId: bl.id}); saveSettings(); haptic(); render(); toast(bl.name + ' paid'); }
 });
 function sectionJobs() {
@@ -1533,7 +1650,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); }
 /* ---------- start ---------- */
 Local.load(); migrateSpend(); render(); askPersist();
 if ('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__aura = {S, UI, parsePrices, invTotals, hVal, LEARN, runPython, runSQL, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
+window.__aura = {S, UI, xirr, hXirr, portXirr, bankTxns, parseDate, guessCat, parsePrices, invTotals, hVal, LEARN, runPython, runSQL, weekReport, reportText, expMonth, monthKey, focusMins, settleFocus, dayFood, groceryList, monthSpend, recipe, macros, records, sleepStats, weekVolume, easyOn, ACTS, today, trendPerWeek, neededPace, streak, sleepHours, summary, currentWeight};
 }
 </script>
 </body>

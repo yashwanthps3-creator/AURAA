@@ -26,6 +26,26 @@ open(amfi, 'w').write('Scheme Code;ISIN Div Payout/ ISIN Growth;ISIN Div Reinves
                       'Open Ended Schemes(Equity Scheme - Flexi Cap Fund)\n \nExample Mutual Fund\n'
                       '999001;INF000X01AB1;-;Example Flexi Cap Fund - Direct Growth;Direct;Growth;85.4321;31-Dec-2026\n'
                       '999002;INF000X01AC9;-;Example Liquid Fund;Direct;Growth;N.A.;31-Dec-2026\n')
+# made-up bank statements in common Indian bank layouts
+csvb = os.path.join(tmp, 'statement.csv')
+open(csvb, 'w').write('Account statement,,,,,,\nName: TEST,,,,,,\n,,,,,,\n'
+  'Date,Narration,Chq./Ref.No.,Value Dt,Withdrawal Amt.,Deposit Amt.,Closing Balance\n'
+  '02/01/27,UPI-SWIGGY-swiggy@icici-123456789012-Dinner,0000123,02/01/27,"1,250.00",,"50,000.00"\n'
+  '03/01/27,UPI-ZERODHA BROKING-zerodha@hdfc-998877665544,0000124,03/01/27,"10,000.00",,"40,000.00"\n'
+  '04/01/27,NEFT CR-EMPLOYER PVT LTD SALARY,0000125,04/01/27,,"90,000.00","130,000.00"\n'
+  '05/01/27,UPI-BLINKIT-blinkit@axis-1122334455,0000126,05/01/27,640.50,,"129,359.50"\n'
+  '06/01/27,POS 4XXX AMAZON PAY,0000127,06/01/27,"2,999.00",,"126,360.50"\n')
+xl = os.path.join(tmp, 'statement.xlsx')
+import openpyxl, datetime
+wb = openpyxl.Workbook(); ws = wb.active
+ws.append(['Statement of account']); ws.append([])
+ws.append(['Txn Date', 'Value Date', 'Description', 'Ref No./Cheque No.', 'Debit', 'Credit', 'Balance'])
+ws.append([datetime.datetime(2027, 1, 7), datetime.datetime(2027, 1, 7), 'UPI/UBER INDIA/uber@axl/Trip', '123', 350, None, 1000])
+ws.append(['08 Jan 2027', '08 Jan 2027', 'TO TRANSFER-UPI/DR/4455667788/Mr Ravi', '124', 500, None, 500])
+wb.save(xl)
+htm = os.path.join(tmp, 'statement.xls')
+open(htm, 'w').write('<html><body><table><tr><td>Tran Date</td><td>Particulars</td><td>Amount</td><td>Dr/Cr</td></tr>'
+  '<tr><td>09-01-2027</td><td>ATM WDL CHENNAI</td><td>2,000.00</td><td>DR</td></tr><tr><td>09-01-2027</td><td>INTEREST</td><td>12.00</td><td>CR</td></tr></table></body></html>')
 junk = os.path.join(tmp, 'notes.txt'); open(junk, 'w').write('hello\nworld\n')
 
 with sync_playwright() as p:
@@ -126,6 +146,39 @@ with sync_playwright() as p:
     pg.goto(URL + '#today'); pg.wait_for_timeout(200)
     check(pg.evaluate(CUT), 'Today fits 360px with the hero')
     pg.screenshot(path=f'{SHOTS}/today-sakura.png')
+
+    # XIRR
+    check(abs(pg.evaluate("window.__aura.xirr([{d:'2026-01-10',a:-10000},{d:'2027-01-10',a:11000}])") - 0.10) < 1e-4, 'XIRR: ₹10,000 to ₹11,000 in a year is 10%')
+    check(pg.evaluate("window.__aura.xirr([{d:'2027-01-01',a:-100},{d:'2027-01-10',a:110}])") is None, 'XIRR not shown for under 30 days')
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.goto(URL + '#money'); pg.wait_for_timeout(100)
+    pg.click('[data-my=hold][data-id]:has-text("Flexi fund")'); pg.fill('#iv-since', '2026-01-10'); pg.click('#iv-go'); pg.wait_for_timeout(80)
+    x = pg.evaluate("window.__aura.hXirr(window.__aura.S.settings.inv.find(h => h.name === 'Flexi fund'))")
+    check(x is not None and 'XIRR' in pg.inner_text('#view'), f'SIP holding with a start date shows XIRR ({x})')
+    # bank statements
+    n0 = pg.evaluate("window.__aura.S.settings.exp.length")
+    pg.set_input_files('#bkfile', csvb); pg.wait_for_timeout(300)
+    t = pg.inner_text('#panel')
+    check('3 spends' in t and 'Left out 1' in t, f'CSV statement: 3 spends, Zerodha left out ({t[:160]})')
+    pg.click('#bk-go'); pg.wait_for_timeout(100)
+    e = pg.evaluate("window.__aura.S.settings.exp.filter(x => x.src === 'bank')")
+    cats = sorted((x['cat'], x['amt']) for x in e)
+    check(cats == [('Eating out', 1250), ('Groceries', 641), ('Shopping', 2999)], f'auto categories and amounts ({cats})')
+    check(not any(any(ch.isdigit() for ch in x['note'][:0]) or '123456789012' in x['note'] for x in e), 'long reference numbers removed from notes')
+    pg.set_input_files('#bkfile', csvb); pg.wait_for_timeout(300)
+    check('3 already imported' in pg.inner_text('#panel') and pg.locator('#bk-go').count() == 0, 'same statement twice adds nothing')
+    pg.click('#panel [data-close]')
+    pg.set_input_files('#bkfile', xl); pg.wait_for_timeout(400)
+    t = pg.inner_text('#panel'); check('2 spends' in t, f'Excel .xlsx statement read ({t[:120]})'); pg.click('#bk-go'); pg.wait_for_timeout(80)
+    check(pg.evaluate("window.__aura.S.settings.exp.some(x => x.date === '2027-01-07' && x.amt === 350 && x.cat === 'Transport')"), 'xlsx date cell and Uber category')
+    pg.set_input_files('#bkfile', htm); pg.wait_for_timeout(300)
+    t = pg.inner_text('#panel'); check('1 spends' in t and '2,000' in t, f'HTML-style .xls with Dr/Cr column read ({t[:120]})'); pg.click('#bk-go'); pg.wait_for_timeout(80)
+    check(pg.evaluate("window.__aura.S.settings.exp.length") == n0 + 6, 'six bank expenses in total')
+    pg.click('[data-my=allexp]'); pg.wait_for_timeout(60)
+    pg.click('[data-my=recat]:has-text("ATM")'); pg.click('[data-seg=rc] [data-v="Family"]'); pg.click('#rc-go'); pg.wait_for_timeout(60)
+    check(pg.evaluate("window.__aura.S.settings.exp.some(x => x.amt === 2000 && x.cat === 'Family')"), 'tap an expense to change its category')
+    pg.set_viewport_size({'width': 360, 'height': 780}); pg.wait_for_timeout(80)
+    check(pg.evaluate(CUT), 'Money with bank expenses fits 360px')
+    check(pg.evaluate("window.__aura.parseDate('31-Dec-2026')") == '2026-12-31' and pg.evaluate("window.__aura.parseDate('5/1/27')") == '2027-01-05', 'date formats dd-Mon-yyyy and d/m/yy')
 
     ext = [u for u in reqs if not u.startswith(('file://', 'data:', 'blob:'))]
     check(not ext, f'zero network requests ({ext})')
